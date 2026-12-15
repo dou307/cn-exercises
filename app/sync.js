@@ -4,8 +4,15 @@
   root.CNSync = api;
 })(typeof window !== 'undefined' ? window : globalThis, function() {
   'use strict';
+  const stableStringify = v => {
+    if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+    if (v && typeof v === 'object') {
+      return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+    }
+    return JSON.stringify(v);
+  };
   const encode = data => {
-    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    const bytes = new TextEncoder().encode(stableStringify(data));
     let s = ''; for (const b of bytes) s += String.fromCharCode(b);
     return btoa(s);
   };
@@ -44,13 +51,13 @@
           await apply(merge(read(),remoteState));
         }
         const snapshot=structuredClone(read());
-        if (remoteState && JSON.stringify(snapshot)===JSON.stringify(remoteState)) return;
+        if (remoteState && stableStringify(snapshot)===stableStringify(remoteState)) return;
         const content=encode({format:'cn-exercises-v1',state:snapshot});
         if (content.length>1200000) throw Error('记录超过当前同步容量，本机记录已保留');
         try {
           await request(path,'PUT',{message:'同步CN个人练习进度',content,...(remote?{sha:remote.sha}:{})});
           // Local work may continue while the upload is in flight.
-          if (JSON.stringify(read())!==JSON.stringify(snapshot)) continue;
+          if (stableStringify(read())!==stableStringify(snapshot)) continue;
           return;
         } catch(e) { if (!e.conflict || i===3) throw e; }
       }

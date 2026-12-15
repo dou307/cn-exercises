@@ -1,0 +1,206 @@
+/** 本机设置与令牌不随公开构建发布；GitHub 同步令牌默认持久存在本机，也可设为仅本次会话。 */
+
+export function isTestMode() {
+  try {
+    return typeof location !== "undefined" && new URL(location.href).searchParams.has("test");
+  } catch {
+    return false;
+  }
+}
+
+export function storageKey(suffix) {
+  return `${isTestMode() ? "cn-exercises-test" : "cn-exercises"}:${suffix}`;
+}
+
+const SETTINGS_KEY = storageKey("settings:v1");
+const TOKEN_KEY = storageKey("github-token");
+const LEGACY_STATE_KEY = isTestMode() ? "cn-exercises-test-v1" : "cn-exercises-20261023-v1";
+const LEGACY_SYNC_CONFIG = `${LEGACY_STATE_KEY}-sync-config`;
+const LEGACY_SYNC_TOKEN = `${LEGACY_STATE_KEY}-sync-token`;
+
+const DEFAULT_SYNC_REPO = "dou307/cn-exercises-progress";
+const DEFAULT_AI_BASE = "/api/ai";
+const DEFAULT_LOCAL_AI_BASE = "http://127.0.0.1:8766/api/ai";
+const DEFAULT_NOTES_BASE = "/api/notes";
+const DEFAULT_LOCAL_NOTES_BASE = "http://127.0.0.1:8766/api/notes";
+const DEFAULT_AI_MODEL = "auto/gpt-6-luna";
+
+let current = {};
+let token = "";
+let detectedNotes = { available: false, vault: "", prefix: "", fileCount: 0 };
+
+function readSecret(key) {
+  try {
+    const persistent = localStorage.getItem(key);
+    if (persistent) return persistent;
+  } catch {}
+  try {
+    return sessionStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+}
+
+function clearSecretKey(key) {
+  try { localStorage.removeItem(key); } catch {}
+  try { sessionStorage.removeItem(key); } catch {}
+}
+
+function clearLegacySecrets() {
+  clearSecretKey(LEGACY_SYNC_TOKEN);
+}
+
+function writeSecret(key, value, sessionOnly) {
+  const clean = String(value || "").trim();
+  clearSecretKey(key);
+  if (!clean) return "";
+  try {
+    (sessionOnly ? sessionStorage : localStorage).setItem(key, clean);
+  } catch { /* 隐私模式仍允许当前页内存使用 */ }
+  return clean;
+}
+
+export function loadSettings() {
+  try { current = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { current = {}; }
+  if (!current || typeof current !== "object" || Array.isArray(current)) current = {};
+
+  let dirty = false;
+  if (!current.syncLegacyMigrated) {
+    // 一次性平滑迁移旧版 CN 同步配置与令牌，迁移后立即清除旧键，避免切换“仅本次会话”后旧令牌复活。
+    try {
+      const legacyCfg = JSON.parse(localStorage.getItem(LEGACY_SYNC_CONFIG) || "null");
+      if (legacyCfg && typeof legacyCfg === "object") {
+        if (!current.syncRepo && typeof legacyCfg.repository === "string" && legacyCfg.repository.trim()) {
+          current.syncRepo = legacyCfg.repository.trim();
+        }
+        if (current.syncTokenSessionOnly === undefined && typeof legacyCfg.remember === "boolean") {
+          current.syncTokenSessionOnly = !legacyCfg.remember;
+        }
+      }
+    } catch {}
+
+    token = readSecret(TOKEN_KEY);
+    const legacyToken = readSecret(LEGACY_SYNC_TOKEN);
+    if (!token && legacyToken) {
+      token = writeSecret(TOKEN_KEY, legacyToken, Boolean(current.syncTokenSessionOnly));
+    }
+    clearLegacySecrets();
+    current.syncLegacyMigrated = true;
+    dirty = true;
+  } else {
+    // 已完成迁移后绝不再回读旧令牌，并兜底清除可能残留的旧键。
+    clearLegacySecrets();
+    token = readSecret(TOKEN_KEY);
+  }
+
+  if (!current.syncRepo) current.syncRepo = DEFAULT_SYNC_REPO;
+  if (dirty) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(current)); } catch {}
+  }
+  return { ...current };
+}
+
+export function getSettings() {
+  return { syncRepo: DEFAULT_SYNC_REPO, ...current };
+}
+
+export function saveSettings(patch) {
+  current = { ...current, ...patch };
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(current));
+    window.dispatchEvent(new Event("cn-exercises:settings-changed"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function isValidIsoDate(val) {
+  if (typeof val !== "string") return false;
+  const m = DATE_RE.exec(val);
+  if (!m) return false;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+
+function validDateOr(val, fallback) {
+  return isValidIsoDate(val) ? val : fallback;
+}
+
+export function getPrefs() {
+  const goal = Number.parseInt(current.dailyGoal, 10);
+  return {
+    instantSubmit: Boolean(current.instantSubmit),
+    autoNext: Boolean(current.autoNext),
+    dailyGoal: Number.isFinite(goal) && goal >= 1 && goal <= 300 ? goal : 30,
+    aiUseNotes: current.aiUseNotes !== false,
+    focusMode: Boolean(current.focusMode),
+    sidebarCollapsed: Boolean(current.sidebarCollapsed),
+    notesFontSize: ["sm", "md", "lg"].includes(current.notesFontSize) ? current.notesFontSize : "md",
+    targetFinishDate: validDateOr(current.targetFinishDate, "2027-01-05"),
+    finalsStartDate: validDateOr(current.finalsStartDate, "2027-01-08"),
+    examDate: validDateOr(current.examDate, "2027-01-15"),
+  };
+}
+
+export function setToken(value, sessionOnly = Boolean(current.syncTokenSessionOnly)) {
+  token = writeSecret(TOKEN_KEY, value, Boolean(sessionOnly));
+  clearLegacySecrets();
+  if (!current.syncLegacyMigrated) {
+    current.syncLegacyMigrated = true;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(current)); } catch {}
+  }
+}
+
+export function getToken() {
+  return token;
+}
+
+function isLocalHost() {
+  return typeof location !== "undefined"
+    && (location.hostname === "127.0.0.1" || location.hostname === "localhost");
+}
+
+function defaultAiBase() {
+  return isLocalHost() ? DEFAULT_AI_BASE : DEFAULT_LOCAL_AI_BASE;
+}
+
+export function getNotesApiBase() {
+  return isLocalHost() ? DEFAULT_NOTES_BASE : DEFAULT_LOCAL_NOTES_BASE;
+}
+
+export function getAiConfig() {
+  return {
+    baseUrl: String(current.aiBaseUrl || defaultAiBase()).trim(),
+    model: String(current.aiModel || DEFAULT_AI_MODEL).trim(),
+  };
+}
+
+export function setDetectedNotesConfig(info) {
+  if (!info || typeof info !== "object") return;
+  detectedNotes = {
+    available: Boolean(info.available),
+    vault: String(info.vault || "").trim(),
+    prefix: String(info.prefix || "").trim(),
+    fileCount: Number(info.fileCount) || 0,
+  };
+}
+
+export function getDetectedNotesConfig() {
+  return { ...detectedNotes };
+}
+
+export function noteLink(noteFile, heading = "") {
+  const vault = (current.notesVault || "").trim() || detectedNotes.vault || "";
+  const rawPrefix = (current.notesPrefix || "").trim() || detectedNotes.prefix || "";
+  const prefix = rawPrefix.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!vault || !noteFile || noteFile.split(/[\\/]/).includes("..")) return "";
+  const baseFile = (prefix ? `${prefix}/` : "") + noteFile;
+  const target = heading ? `${baseFile}#${heading}` : baseFile;
+  return `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(target)}`;
+}

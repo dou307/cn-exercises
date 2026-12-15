@@ -72,3 +72,26 @@ test('network failure leaves local answers intact; one in-flight operation is re
   const pc=device(server(),local,{fetcher:async()=>{throw Error('离线');}});
   const p=pc.sync();assert.equal(p,pc.sync());await assert.rejects(p,/离线/);assert.deepEqual(pc.state,local);
 });
+
+test('two devices with different key insertion orders converge with zero extra PUTs on repeated alternating syncs',async()=>{
+  const q1=questions[0], q2=questions[1];
+  const api=server();
+  const stateA=S.empty(); stateA.stars[q1.id]=true; S.stampChanges(stateA,S.empty());
+  const stateB=S.empty(); stateB.stars[q2.id]=true; S.stampChanges(stateB,S.empty());
+  const devA=device(api,stateA);
+  const devB=device(api,stateB);
+
+  await devA.sync(); // PUT #1: q1
+  await devB.sync(); // PUT #2: merged {q1, q2}
+  await devA.sync(); // pulls merged {q1, q2}, already equal to remote -> no PUT
+  const settledPuts=api.puts;
+  assert.equal(settledPuts,2);
+
+  // 之后反复交替同步，双方无新改动时 PUT 次数必须严格保持不变
+  await devB.sync();
+  await devA.sync();
+  await devB.sync();
+  await devA.sync();
+  assert.equal(api.puts,settledPuts);
+  assert.equal(JSON.stringify(devA.state),JSON.stringify(devB.state));
+});

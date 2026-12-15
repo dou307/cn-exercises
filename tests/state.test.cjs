@@ -71,3 +71,67 @@ test('chapter seven imports and merges alongside the original stable IDs', () =>
   assert.deepEqual(merged.records[q.id], [validRecord]);
   assert.equal(merged.records[added.id].length, 1);
 });
+
+test('accepts legacy v1 payload without savedNotes or dailyActivity and validates new fields', () => {
+  const legacy = {version:1, studied:{'1':true}, records:{[q.id]:[validRecord]}, stars:{}, drafts:{}};
+  const normalized = S.validateState(legacy, known);
+  assert.deepEqual(normalized.savedNotes, {});
+  assert.deepEqual(normalized.dailyActivity, {});
+
+  const badNotes = S.empty();
+  badNotes.savedNotes[q.id] = {updatedAt:'2026-12-16T00:00:00.000Z', items:[{id:'n1', text:'   ', createdAt:'2026-12-16T00:00:00.000Z'}]};
+  assert.throws(() => S.validateState(badNotes, known), /知识点收藏字段无效/);
+
+  const badDaily = S.empty();
+  badDaily.dailyActivity['2026-12-16'] = -1;
+  assert.throws(() => S.validateState(badDaily, known), /每日作答统计无效/);
+});
+
+test('merges savedNotes via updatedAt LWW and dailyActivity via monotonic max', () => {
+  const a = S.empty();
+  a.savedNotes[q.id] = {
+    updatedAt: '2026-12-16T01:00:00.000Z',
+    items: [{id:'n1', text:'分组交换按存储转发工作', createdAt:'2026-12-16T01:00:00.000Z'}],
+  };
+  a.dailyActivity['2026-12-16'] = 4;
+  const b = S.empty();
+  b.savedNotes[q.id] = {updatedAt: '2026-12-16T02:00:00.000Z', items: []};
+  b.dailyActivity['2026-12-16'] = 9;
+  b.dailyActivity['2026-12-15'] = 3;
+
+  const ab = S.merge(a, b);
+  const ba = S.merge(b, a);
+  assert.deepEqual(ab, ba);
+  assert.deepEqual(ab.savedNotes[q.id].items, []);
+  assert.equal(ab.dailyActivity['2026-12-16'], 9);
+  assert.equal(ab.dailyActivity['2026-12-15'], 3);
+  S.validateState(ab, known);
+});
+
+test('merge is strictly commutative and idempotent across zero dailyActivity and unsorted duplicate records', () => {
+  const r1 = {...validRecord, at:'2026-10-23T01:00:00.000Z'};
+  const r2 = {...validRecord, answer:q.answer === 'A' ? 'B' : 'A', correct:false, at:'2026-10-23T00:00:00.000Z'};
+
+  const rawA = S.empty();
+  rawA.records[q.id] = [r1, r2, r1]; // 无序且含重复标识
+  rawA.dailyActivity = {'2026-12-16': 0, '2026-12-15': 2};
+
+  const rawB = S.empty();
+  rawB.records[q.id] = [r2];
+  rawB.dailyActivity = {'2026-12-15': 5};
+
+  // validateState 应丢弃显式 0 并将记录规范去重排序
+  const normA = S.validateState(rawA, known);
+  const normB = S.validateState(rawB, known);
+  assert.equal('2026-12-16' in normA.dailyActivity, false);
+  assert.equal(normA.records[q.id].length, 2);
+  assert.equal(normA.records[q.id][0].at, r2.at);
+
+  // 严格幂等性：merge(A, A) === A
+  assert.deepEqual(S.merge(normA, normA), normA);
+  assert.deepEqual(S.merge(normB, normB), normB);
+
+  // 严格交换律：哪怕直接传含 0 的未规范化对象，merge(rawA, rawB) 也完全等于 merge(rawB, rawA)
+  assert.deepEqual(S.merge(rawA, rawB), S.merge(rawB, rawA));
+  assert.deepEqual(S.merge(normA, normB), S.merge(normB, normA));
+});

@@ -1,57 +1,102 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>CN 练习站</title>
-  <link rel="stylesheet" href="style.css?v=20261117-tree-retry">
-  <link rel="stylesheet" href="../vendor/kaoyan-408-networks/assets/katex/katex.min.css">
-  <script defer src="../vendor/kaoyan-408-networks/assets/katex/katex.min.js"></script>
-  <script defer src="../vendor/kaoyan-408-networks/assets/katex/contrib/auto-render.min.js"></script>
-  <script defer src="state.js?v=20261117-tree-retry"></script>
-  <script defer src="sync.js?v=20261117-tree-retry"></script>
-  <script defer src="app.js?v=20261117-tree-retry"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CN 练习站 · 计网题库 × Obsidian 笔记工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ccircle cx='10' cy='16' r='2.6' fill='%23fff'/%3E%3Ccircle cx='22' cy='10' r='2.6' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='2.6' fill='%23fff'/%3E%3Cpath d='M12.2 14.9L19.8 11.1M12.2 17.1L19.8 20.9' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var p=/[?&]test(?:=|&|$)/.test(location.search)?'cn-exercises-test':'cn-exercises';var t=localStorage.getItem(p+':theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var s=JSON.parse(localStorage.getItem(p+':settings:v1')||'{}');if(s.sidebarCollapsed)document.documentElement.dataset.sidebarCollapsed='1';if(s.focusMode)document.documentElement.dataset.focusMode='1';}catch(e){}</script>
+<link rel="stylesheet" href="../vendor/kaoyan-408-networks/assets/katex/katex.min.css">
+<link rel="stylesheet" href="styles.css?v=20261216-4">
+<script defer src="../vendor/kaoyan-408-networks/assets/katex/katex.min.js"></script>
+<script src="state.js?v=20261216-4"></script>
+<script src="sync.js?v=20261216-4"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./index.html"><span class="brand-mark">CN</span><span>计算机网络练习站<small>课程笔记 × 王道题库</small></span></a>
-    <div class="top-actions"><button id="btn-sync" type="button">设备同步</button></div>
-  </header>
-  <dialog id="sync-dialog" class="sync-dialog">
-    <form id="sync-form">
-      <div class="sync-heading"><h2>手机与电脑同步</h2><button id="sync-close" type="button" aria-label="关闭同步设置">关闭</button></div>
-      <p>两台设备连接同一个私有进度仓库后，会自动同步作答、收藏、草稿和已学状态；离线时先存在本机，联网后补传。</p>
-      <label>私有进度仓库<input id="sync-repo" value="dou307/cn-exercises-progress" required autocomplete="off"></label>
-      <label>此设备的 GitHub 令牌<input id="sync-token" type="password" autocomplete="off" placeholder="已连接时留空保留"></label>
-      <p class="sync-help">首次在手机和电脑各连接一次。创建细粒度令牌时，仓库只选 <strong>cn-exercises-progress</strong>，Contents 权限选 Read and write。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建令牌 ↗</a>。请直接填在这里，不要发到聊天中。</p>
-      <label class="sync-check"><input id="sync-remember" type="checkbox"> 在这台可信设备上记住连接（令牌仅存此浏览器）</label>
-      <p id="sync-status" role="status">此设备尚未连接</p>
-      <div class="sync-actions"><button type="submit" class="primary">连接并同步</button><button id="sync-disconnect" type="button">断开此设备</button></div>
-      <p class="sync-help">不勾选记住时，连接仅保留在当前标签页会话；断开不会删除本机或云端记录。同步数据不包含令牌。</p>
-      <details class="backup-tools"><summary>备份与恢复</summary><p class="sync-help">用于额外备份或恢复记录，正常跨设备使用自动同步即可。</p><button id="btn-export" type="button">下载记录备份</button><label class="import">从备份恢复<input id="file-import" type="file" accept="application/json,.json"></label></details>
-    </form>
-  </dialog>
-  <div id="storage-warning" class="storage-warning" hidden></div>
-  <div class="shell">
-    <aside class="sidebar">
-      <nav id="chapters" aria-label="章节"></nav>
-    </aside>
-    <main>
-      <section class="hero">
-        <div class="page-heading"><h1 id="page-title">计算机网络</h1><p id="stat-progress">读取中</p></div>
-        <div class="toolbar-buttons"><button id="btn-study" type="button">标为已学</button><a id="note-link" href="#" target="_blank" rel="noopener">打开笔记 ↗</a></div>
-      </section>
-      <section class="toolbar" aria-label="题目筛选">
-        <div class="filter-row"><label class="search">搜索<input id="search" type="search" placeholder="搜索题干、考点或题号"></label><label id="chapter-filter-label" hidden>章节<select id="filter-chapter"><option value="all">全部章节</option></select></label><label>题型<select id="filter-type"><option value="all">全部题型</option><option value="auto">单选</option><option value="self">综合／自评</option></select></label><label>作答状态<select id="filter-status"><option value="all">全部状态</option><option value="unanswered">未作答</option><option value="disputed">答案有争议</option></select></label></div>
-        <details class="more-filters"><summary>更多筛选与题库说明</summary><div class="review-filter"><label>来源小节<select id="filter-section"><option value="all">全部小节</option></select></label><label>审核结论<select id="filter-review"><option value="all">全部审核结论</option><option value="verified">结论成立</option><option value="qualified">附前提／解析提示</option><option value="corrected">已勘误 · 自评</option><option value="disputed">有争议 · 不计分</option></select></label></div><p id="scope-info" class="scope-info"></p><p class="bank-links"><a href="../docs/35道争议题原因与迁移核查.md" target="_blank" rel="noopener">争议题说明 ↗</a><a href="../docs/48道争议题重点复核.md" target="_blank" rel="noopener">复核记录 ↗</a><span>641道来源题 + 24道原创补充题</span></p></details>
-      </section>
-      <section class="practice-layout">
-        <div class="question-list"><div class="list-heading"><strong>题目</strong><span id="list-count"></span></div><div id="question-list" role="list"></div></div>
-        <article class="question-card" id="question-card" aria-live="polite"><div class="empty">选择一道题开始练习。</div></article>
-      </section>
-      <footer>个人学习使用 · <a href="../docs/来源与边界.md">来源与边界</a> · 记录可导出备份</footer>
-    </main>
+<a class="skip-link" href="#main">跳到主内容</a>
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn mobile-nav-btn" id="navToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+      <span aria-hidden="true">☰</span><span class="sr-only">打开章节导航</span>
+    </button>
+    <button class="icon-btn desktop-sidebar-btn" id="sidebarCollapseBtn" type="button" title="折叠/展开左侧导航（[）" aria-label="折叠或展开左侧导航">
+      <span aria-hidden="true">◧</span>
+    </button>
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M8.4 10.9L15.6 7.6M8.4 13.1L15.6 16.4"/></svg>
+      </span>
+      <span class="brand-text">CN 练习站</span>
+    </a>
   </div>
+
+  <form class="search" id="searchForm" role="search">
+    <span class="search-icon" aria-hidden="true">⌕</span>
+    <label class="sr-only" for="searchInput">搜索题目与笔记</label>
+    <input id="searchInput" type="search" placeholder="搜索题目、考点、协议或笔记…" autocomplete="off">
+    <button type="button" class="search-kbd-btn" id="cmdPaletteTrigger" title="打开全局命令面板（Ctrl+K）" aria-label="打开全局命令面板">Ctrl K</button>
+  </form>
+
+  <div class="topbar-right">
+    <a class="topbar-pill notes-status-pill" id="notesStatusBtn" href="#/notes" title="打开本地 Obsidian 笔记库">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="pill-text">笔记库</span>
+    </a>
+    <button class="icon-btn topbar-tool-btn" id="focusToggle" type="button" title="切换专注模式（z）" aria-pressed="false" aria-label="切换专注模式">
+      <span aria-hidden="true">⤢</span>
+    </button>
+    <button class="icon-btn topbar-tool-btn" id="shortcutsBtn" type="button" title="键盘快捷键（?）" aria-label="键盘快捷键">
+      <span aria-hidden="true">?</span>
+    </button>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button"><span aria-hidden="true">◐</span><span class="sr-only">切换主题</span></button>
+    <button class="icon-btn toc-toggle" id="tocToggle" type="button" aria-expanded="false" aria-controls="questionToc">
+      <span aria-hidden="true">☷</span><span class="sr-only">打开目录、笔记与 AI 助手</span>
+    </button>
+  </div>
+
+  <div id="questionProgress" class="question-progress" role="progressbar" aria-label="练习进度" hidden>
+    <span class="question-progress-fill"></span>
+  </div>
+</header>
+<div id="storageWarning" class="notice bad storage-warning" role="alert" hidden></div>
+
+<div class="layout" id="appLayout">
+  <aside class="sidebar" id="sidebar" aria-label="课程章节">
+    <div id="chapterNav" class="nav-body"></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <p class="loading">正在加载题库数据…</p>
+  </main>
+  <aside class="question-toc" id="questionToc" aria-label="本章题目目录、本地笔记与 AI 助手" hidden></aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">本页面需要启用 JavaScript。</p></noscript>
+<script type="importmap">
+{
+  "imports": {
+    "./js/ai-panel.js": "./js/ai-panel.js?v=20261216-4",
+    "./js/app.js": "./js/app.js?v=20261216-4",
+    "./js/command-palette.js": "./js/command-palette.js?v=20261216-4",
+    "./js/data.js": "./js/data.js?v=20261216-4",
+    "./js/exam.js": "./js/exam.js?v=20261216-4",
+    "./js/markdown.js": "./js/markdown.js?v=20261216-4",
+    "./js/math.js": "./js/math.js?v=20261216-4",
+    "./js/notes-client.js": "./js/notes-client.js?v=20261216-4",
+    "./js/notes-view.js": "./js/notes-view.js?v=20261216-4",
+    "./js/practice.js": "./js/practice.js?v=20261216-4",
+    "./js/question-toc.js": "./js/question-toc.js?v=20261216-4",
+    "./js/router.js": "./js/router.js?v=20261216-4",
+    "./js/settings.js": "./js/settings.js?v=20261216-4",
+    "./js/shortcuts.js": "./js/shortcuts.js?v=20261216-4",
+    "./js/stats.js": "./js/stats.js?v=20261216-4",
+    "./js/store.js": "./js/store.js?v=20261216-4",
+    "./js/study-plan.js": "./js/study-plan.js?v=20261216-4",
+    "./js/theme.js": "./js/theme.js?v=20261216-4",
+    "./js/toast.js": "./js/toast.js?v=20261216-4"
+  }
+}
+</script>
+<script type="module" src="js/app.js?v=20261216-4"></script>
 </body>
 </html>
