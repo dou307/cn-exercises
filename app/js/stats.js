@@ -2,7 +2,7 @@
 import * as store from "./store.js";
 import { storageKey } from "./settings.js";
 import { getChapterProgress } from "./study-plan.js";
-import { chapterHash, notesHash, queueHash, examHash } from "./router.js";
+import { chapterHash, notesHash, queueHash, examHash, zjuHash } from "./router.js";
 import { headingSlug } from "./markdown.js";
 
 const HISTORY_KEY = storageKey("exam-history:v1");
@@ -236,6 +236,30 @@ function historyCard() {
   return card;
 }
 
+function zjuBankCard(dataset) {
+  const banks = dataset.zjuBanks || [];
+  if (!banks.length) return null;
+  const card = element("section", "card");
+  const list = element("div", "stat-chapters");
+  card.append(element("h2", "", "浙大计院题库进度"), list);
+  for (const bank of banks) {
+    const scorable = bank.questions.filter(q => !q.disputed);
+    let mastered = 0, wrong = 0;
+    for (const q of scorable) {
+      const st = store.getStatus(q);
+      if (st === "correct") mastered++;
+      else if (st === "wrong") wrong++;
+    }
+    const covered = mastered + wrong;
+    const total = scorable.length;
+    const row = element("div", "stat-chapter");
+    const meta = element("div", "stat-ch-meta", `已覆盖 ${covered} / ${total} · 正确率 ${percent(mastered, covered)}`);
+    row.append(link(bank.title, zjuHash(bank.id), "stat-ch-name"), bar(mastered, wrong, total), meta);
+    list.append(row);
+  }
+  return card;
+}
+
 export function renderStats(container, route, dataset) {
   const lifetime = new AbortController();
   let view;
@@ -245,14 +269,27 @@ export function renderStats(container, route, dataset) {
     const counts = dayCounts(dataset.questions);
     const today = new Date();
     const rows = dataset.chapters.map(chapter => ({ chapter, ...getChapterProgress(chapter) }));
-    const sum = field => rows.reduce((n, row) => n + row[field], 0);
+    let totalCovered = 0, totalMastered = 0, totalWrong = 0, totalAutoAns = 0, totalAutoRight = 0;
+    for (const q of dataset.questions) {
+      if (q.disputed) continue;
+      const st = store.getStatus(q);
+      if (st === "correct" || st === "wrong") {
+        totalCovered++;
+        if (st === "correct") totalMastered++;
+        else totalWrong++;
+        if (q.isAuto) {
+          totalAutoAns++;
+          if (st === "correct") totalAutoRight++;
+        }
+      }
+    }
     const hero = element("section", "card");
-    hero.innerHTML = `<div class="stats-hero-head"><h1>学习统计</h1><p class="sub">按每题最新有效作答统计，争议题不计分。</p></div>
+    hero.innerHTML = `<div class="stats-hero-head"><h1>学习统计</h1><p class="sub">按每题最新有效作答统计（含 408 七章与浙大计院题库），争议题不计分。</p></div>
       <div class="stats-hero-body"><div class="stats-metrics-grid"></div></div>`;
     const metrics = hero.querySelector(".stats-metrics-grid");
     for (const [label, value, tone] of [
-      ["已作答", sum("covered")], ["答对", sum("mastered"), "ok"], ["答错", sum("wrong"), "bad"],
-      ["单选正确率", percent(sum("autoCorrect"), sum("autoAnswered")), "accent"],
+      ["已作答", totalCovered], ["答对", totalMastered, "ok"], ["答错", totalWrong, "bad"],
+      ["单选正确率", percent(totalAutoRight, totalAutoAns), "accent"],
       ["收藏数", store.starredQuestions().length], ["连续学习天", streak(counts, today)],
     ]) {
       const box = element("div", tone ? `stat is-${tone}` : "stat");
@@ -260,7 +297,8 @@ export function renderStats(container, route, dataset) {
       metrics.append(box);
     }
     metrics.after(calendar(counts, today, view.signal));
-    container.replaceChildren(hero, weakTopics(dataset), chapterCard(rows), historyCard());
+    const zCard = zjuBankCard(dataset);
+    container.replaceChildren(...[hero, weakTopics(dataset), chapterCard(rows), zCard, historyCard()].filter(Boolean));
   }
   window.addEventListener("cn-exercises:changed", render, { signal: lifetime.signal });
   window.addEventListener("storage", e => { if (e.key === HISTORY_KEY) render(); }, { signal: lifetime.signal });

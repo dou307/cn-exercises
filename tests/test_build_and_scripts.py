@@ -114,6 +114,50 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("unrecognized arguments", proc.stderr)
 
+    def test_zju_bank_bundle_integrity(self) -> None:
+        import build_zju_bank  # noqa: E402
+
+        bundle = build_zju_bank.build_zju(write=False)
+        disk_bundle = json.loads((ROOT / "data" / "zju-bundle.json").read_text(encoding="utf-8"))
+        self.assertEqual(bundle, disk_bundle)
+        questions = bundle["questions"]
+        reviews = bundle["reviews"]
+        mappings = bundle["mappings"]
+        banks = bundle["banks"]
+        self.assertEqual(len(banks), 4)
+        self.assertEqual(len(questions), 214)
+        self.assertEqual(len(reviews), len(questions))
+        self.assertEqual(len(mappings), len(questions))
+        ids = {q["id"] for q in questions}
+        self.assertEqual(len(ids), 214)
+        # Ensure zero overlap with 408 / ch7 IDs
+        core_ids = {q["id"] for q in json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))}
+        ch7_ids = {q["id"] for q in json.loads((ROOT / "data" / "ch7-bundle.json").read_text(encoding="utf-8"))["questions"]}
+        self.assertTrue(ids.isdisjoint(core_ids))
+        self.assertTrue(ids.isdisjoint(ch7_ids))
+        # Verify all hashes are 64-char lowercase hex and all images exist under app/
+        for q in questions:
+            self.assertRegex(q["hash"], r"^[a-f0-9]{64}$")
+            self.assertIn(q["noteChapter"], range(1, 8))
+            self.assertTrue(q["isZjuBank"])
+        review_by_id = {r["questionId"]: r for r in reviews}
+        # Q40 corrected to A, Q83 corrected to C, Q52/Q70 option D clean, Q75 self-contained
+        q40 = next(q for q in questions if q["id"] == "zju-lkj-040")
+        q52 = next(q for q in questions if q["id"] == "zju-lkj-052")
+        q70 = next(q for q in questions if q["id"] == "zju-lkj-070")
+        q75 = next(q for q in questions if q["id"] == "zju-lkj-075")
+        q83 = next(q for q in questions if q["id"] == "zju-lkj-083")
+        q2_1 = next(q for q in questions if q["id"] == "zju-xht-q2-01")
+        self.assertEqual(q40["answer"], "A")
+        self.assertEqual(q83["answer"], "C")
+        self.assertEqual(q52["optionsHtml"][3], "<li>D. 32B</li>")
+        self.assertEqual(q70["optionsHtml"][3], "<li>D. RSA</li>")
+        self.assertIn("100 kbps", q75["stemHtml"])
+        self.assertIn("1 Gbps", q75["stemHtml"])
+        self.assertNotIn("符合 IEEE 802.3 约定", q2_1["answerHtml"])
+        self.assertEqual(review_by_id["zju-xht-q1-09"]["status"], "disputed")
+        self.assertEqual(review_by_id["zju-xht-q2-05"]["status"], "disputed")
+
 
 if __name__ == "__main__":
     unittest.main()

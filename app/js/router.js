@@ -38,6 +38,15 @@ export function examHash(params = {}) {
   return buildHash("#/exam", params);
 }
 
+export function zjuHash(bankId = "", params = {}) {
+  if (!bankId) return buildHash("#/zju", params);
+  return buildHash(`#/zju/${encodeURIComponent(bankId)}`, params);
+}
+
+export function zjuPracticeHash(bankId, params = {}) {
+  return buildHash(`#/zju-practice/${encodeURIComponent(bankId)}`, params);
+}
+
 export function navigate(hash, { replace = false } = {}) {
   const target = hash.startsWith("#") ? hash : `#${hash}`;
   if (replace) {
@@ -92,6 +101,8 @@ export function parseHash(rawHash = location.hash) {
   if (head === "favorites") return { view: "favorites", params };
   if (head === "exam") return { view: "exam", params };
   if (head === "stats") return { view: "stats", params };
+  if (head === "zju") return { view: "zju", bankId: second || "", params };
+  if (head === "zju-practice" && second) return { view: "zju-practice", bankId: second, params };
   if (head === "search") return { view: "search", params };
   if (head === "settings") return { view: "settings", params };
   return { view: "home", params };

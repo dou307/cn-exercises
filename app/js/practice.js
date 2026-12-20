@@ -8,7 +8,7 @@ import * as store from "./store.js";
 import { renderMath } from "./math.js";
 import { noteLink, getPrefs, saveSettings, storageKey } from "./settings.js";
 import { showRightRail, openRightPanel, revealRightAiCache, maskRightAiCache } from "./question-toc.js";
-import { navigate, questionHash, queueHash, notesHash, chapterHash, buildHash } from "./router.js";
+import { navigate, questionHash, queueHash, notesHash, chapterHash, zjuHash, buildHash } from "./router.js";
 import { recordReviewOutcome, getDueReviewItems, getBeginnerChapterQueue } from "./study-plan.js";
 import { showToast } from "./toast.js";
 
@@ -476,8 +476,13 @@ export function buildCard(q, dataset, options = {}) {
 
     // 1. 精简题头（无冗长题号范围，仅核心徽标 + 收藏/对照笔记）
     const head = el("div", { class: "qhead" });
-    head.appendChild(el("span", { class: "badge core", text: `第 ${q.noteChapter} 章 · ${q.sourceLabel}` }));
-    if (q.isSupplement) head.appendChild(el("span", { class: "badge is-obsidian", text: "原创补充" }));
+    if (q.isZjuBank) {
+      head.appendChild(el("span", { class: "badge core", text: `${q.bankTitle} · ${q.sourceLabel}` }));
+      head.appendChild(el("span", { class: "badge", text: `关联第 ${q.noteChapter} 章` }));
+    } else {
+      head.appendChild(el("span", { class: "badge core", text: `第 ${q.noteChapter} 章 · ${q.sourceLabel}` }));
+      if (q.isSupplement) head.appendChild(el("span", { class: "badge is-obsidian", text: "原创补充" }));
+    }
     if (q.disputed) head.appendChild(el("span", { class: "badge disputed", text: "争议 · 不计分" }));
     else if (q.corrected) head.appendChild(el("span", { class: "badge disputed", text: "已勘误 · 自评" }));
     else if (!q.isAuto) head.appendChild(el("span", { class: "badge", text: "综合 / 自评" }));
@@ -948,6 +953,7 @@ export function renderChapterPlayer(container, route, dataset) {
   let index = Math.max(0, Math.min(list.length - 1, Number.parseInt(route.params.i || "0", 10) || 0));
   const controller = new AbortController();
   const { signal } = controller;
+  let renderController = null;
   let cardCtrl = null;
 
   function go(nextIdx) {
@@ -960,6 +966,9 @@ export function renderChapterPlayer(container, route, dataset) {
   }
 
   function render() {
+    renderController?.abort();
+    renderController = new AbortController();
+    const renderSignal = renderController.signal;
     cardCtrl?.dispose?.();
     const q = list[index];
     store.setLastQuestionId(q.id);
@@ -975,7 +984,7 @@ export function renderChapterPlayer(container, route, dataset) {
           ].filter(Boolean)),
           el("h1", { class: "practice-title", text: sec ? dataset.sectionTitle(sec) : `第 ${chId} 章连续练习` }),
         ]),
-        buildPracticeToggles(signal),
+        buildPracticeToggles(renderSignal),
       ]),
       buildPager({
         index,
@@ -983,14 +992,14 @@ export function renderChapterPlayer(container, route, dataset) {
         onPrev: () => go(index - 1),
         onNext: () => go(index + 1),
         onJump: (i) => go(i),
-        signal,
+        signal: renderSignal,
       }),
     ]);
 
     cardCtrl = buildCard(q, dataset, {
       blind: false,
       onAutoNext: () => go(index + 1),
-      signal,
+      signal: renderSignal,
     });
 
     const footNav = buildPager({
@@ -999,7 +1008,7 @@ export function renderChapterPlayer(container, route, dataset) {
       onPrev: () => go(index - 1),
       onNext: () => go(index + 1),
       onJump: (i) => go(i),
-      signal,
+      signal: renderSignal,
     });
 
     container.replaceChildren(headCard, cardCtrl.node, el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
@@ -1032,6 +1041,124 @@ export function renderChapterPlayer(container, route, dataset) {
   });
 
   return () => {
+    renderController?.abort();
+    controller.abort();
+    cardCtrl?.dispose?.();
+    setSelectionPopoverQuestion(null);
+    setQuestionProgress(null);
+  };
+}
+
+/* ---------- 浙大计院题库连续练习播放器（#/zju-practice/:bankId） ---------- */
+
+export function renderZjuPlayer(container, route, dataset) {
+  const bank = dataset.zjuBankMap.get(route.bankId);
+  if (!bank) {
+    container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "未找到该浙大计院子题库。" })]));
+    return () => {};
+  }
+
+  let list = bank.questions;
+  const sec = route.params.section || "";
+  if (sec) list = list.filter((q) => q.sourceSection === sec);
+  if (!list.length) {
+    container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "当前范围暂无题目。" })]));
+    return () => {};
+  }
+
+  const secTitle = sec ? (bank.sections.find((s) => s.id === sec)?.title || sec) : "";
+  let index = Math.max(0, Math.min(list.length - 1, Number.parseInt(route.params.i || "0", 10) || 0));
+  const controller = new AbortController();
+  const { signal } = controller;
+  let renderController = null;
+  let cardCtrl = null;
+
+  function go(nextIdx) {
+    if (nextIdx < 0 || nextIdx >= list.length) return;
+    index = nextIdx;
+    const hash = buildHash(`#/zju-practice/${encodeURIComponent(bank.id)}`, { ...(sec ? { section: sec } : {}), i: String(index) });
+    history.replaceState(null, "", hash);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render() {
+    renderController?.abort();
+    renderController = new AbortController();
+    const renderSignal = renderController.signal;
+    cardCtrl?.dispose?.();
+    const q = list[index];
+    store.setLastQuestionId(q.id);
+    setSelectionPopoverQuestion(q.id);
+    setQuestionProgress((index + 1) / list.length);
+
+    const headCard = el("section", { class: "card practice-head-card" }, [
+      el("div", { class: "practice-head-top" }, [
+        el("div", {}, [
+          el("div", { class: "crumbs" }, [
+            el("a", { href: zjuHash(bank.id), text: `← ${bank.title}` }),
+            secTitle ? el("span", { text: ` / ${secTitle}` }) : null,
+          ].filter(Boolean)),
+          el("h1", { class: "practice-title", text: secTitle || `${bank.title} · 连续练习` }),
+        ]),
+        buildPracticeToggles(renderSignal),
+      ]),
+      buildPager({
+        index,
+        total: list.length,
+        onPrev: () => go(index - 1),
+        onNext: () => go(index + 1),
+        onJump: (i) => go(i),
+        signal: renderSignal,
+      }),
+    ]);
+
+    cardCtrl = buildCard(q, dataset, {
+      blind: false,
+      onAutoNext: () => go(index + 1),
+      signal: renderSignal,
+    });
+
+    const footNav = buildPager({
+      index,
+      total: list.length,
+      onPrev: () => go(index - 1),
+      onNext: () => go(index + 1),
+      onJump: (i) => go(i),
+      signal: renderSignal,
+    });
+
+    container.replaceChildren(headCard, cardCtrl.node, el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
+
+    showRightRail({
+      chapterId: q.noteChapter,
+      chapterTitle: bank.title,
+      questions: list,
+      currentId: q.id,
+      currentQuestion: q,
+      dataset,
+      onSelectQuestion: (qId) => {
+        const target = list.findIndex((item) => item.id === qId);
+        if (target >= 0) go(target);
+      },
+    });
+  }
+
+  render();
+  bindPracticeKeys(signal, {
+    cardCtrl: {
+      pickLetter: (l) => cardCtrl?.pickLetter(l),
+      confirmOrNext: (fn) => cardCtrl?.confirmOrNext(fn),
+      toggleStar: () => cardCtrl?.toggleStar(),
+      redo: () => cardCtrl?.redo(),
+    },
+    onPrev: () => go(index - 1),
+    onNext: () => go(index + 1),
+    onToggleNotes: () => openRightPanel("notes", { topic: list[index]?.primaryTopic || "" }),
+  });
+
+  return () => {
+    renderController?.abort();
     controller.abort();
     cardCtrl?.dispose?.();
     setSelectionPopoverQuestion(null);
@@ -1048,8 +1175,9 @@ export function renderSingleQuestion(container, route, dataset) {
     return () => {};
   }
 
+  const bank = q.isZjuBank ? dataset.zjuBankMap.get(q.bankId) : null;
   const chapter = dataset.chapterMap.get(q.noteChapter);
-  const siblings = chapter ? chapter.questions : [q];
+  const siblings = bank ? bank.questions : (chapter ? chapter.questions : [q]);
   const idx = siblings.findIndex((item) => item.id === q.id);
   const controller = new AbortController();
   const { signal } = controller;
@@ -1062,11 +1190,15 @@ export function renderSingleQuestion(container, route, dataset) {
     if (nextIdx >= 0 && nextIdx < siblings.length) navigate(questionHash(siblings[nextIdx].id));
   };
 
+  const backLink = bank
+    ? el("a", { href: zjuHash(bank.id), text: `← 浙大计院题库 · ${bank.shortTitle}` })
+    : el("a", { href: chapterHash(q.noteChapter), text: `← 第 ${q.noteChapter} 章 · ${q.chapterTitle}` });
+
   const headCard = el("section", { class: "card practice-head-card" }, [
     el("div", { class: "practice-head-top" }, [
       el("div", {}, [
         el("div", { class: "crumbs" }, [
-          el("a", { href: chapterHash(q.noteChapter), text: `← 第 ${q.noteChapter} 章 · ${q.chapterTitle}` }),
+          backLink,
           el("span", { text: ` / ${q.sectionTitle}` }),
         ]),
         el("h1", { class: "practice-title", text: `${q.sourceLabel} · ${q.primaryTopic || q.sectionTitle}` }),
@@ -1102,7 +1234,7 @@ export function renderSingleQuestion(container, route, dataset) {
 
   showRightRail({
     chapterId: q.noteChapter,
-    chapterTitle: `第 ${q.noteChapter} 章 · ${q.chapterTitle}`,
+    chapterTitle: bank ? bank.title : `第 ${q.noteChapter} 章 · ${q.chapterTitle}`,
     questions: siblings,
     currentId: q.id,
     currentQuestion: q,
@@ -1308,6 +1440,7 @@ export function renderQueuePlayer(container, route, dataset) {
 
   const controller = new AbortController();
   const { signal } = controller;
+  let renderController = null;
   let cardCtrl = null;
 
   function go(nextIdx) {
@@ -1321,6 +1454,9 @@ export function renderQueuePlayer(container, route, dataset) {
   }
 
   function render() {
+    renderController?.abort();
+    renderController = new AbortController();
+    const renderSignal = renderController.signal;
     cardCtrl?.dispose?.();
     const q = questions[index];
     store.setLastQuestionId(q.id);
@@ -1337,7 +1473,7 @@ export function renderQueuePlayer(container, route, dataset) {
             text: formatRoundSummary(),
           }),
         ]),
-        buildPracticeToggles(signal),
+        buildPracticeToggles(renderSignal),
       ]),
       buildPager({
         index,
@@ -1345,7 +1481,7 @@ export function renderQueuePlayer(container, route, dataset) {
         onPrev: () => go(index - 1),
         onNext: () => go(index + 1),
         onJump: (i) => go(i),
-        signal,
+        signal: renderSignal,
       }),
     ]);
 
@@ -1364,7 +1500,7 @@ export function renderQueuePlayer(container, route, dataset) {
         if (endTextEl) endTextEl.textContent = formatEndSummary();
       },
       onAutoNext: () => go(index + 1),
-      signal,
+      signal: renderSignal,
     });
 
     const parts = [headCard, cardCtrl.node];
@@ -1389,7 +1525,7 @@ export function renderQueuePlayer(container, route, dataset) {
       onPrev: () => go(index - 1),
       onNext: () => go(index + 1),
       onJump: (i) => go(i),
-      signal,
+      signal: renderSignal,
     });
     parts.push(el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
 
@@ -1425,6 +1561,7 @@ export function renderQueuePlayer(container, route, dataset) {
   });
 
   return () => {
+    renderController?.abort();
     controller.abort();
     cardCtrl?.dispose?.();
     setSelectionPopoverQuestion(null);

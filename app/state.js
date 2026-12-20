@@ -13,6 +13,22 @@
     && typeof item.text === 'string' && item.text.trim().length > 0 && item.text.length <= 2000
     && iso(item.createdAt);
 
+  const validOptionKeys = q => {
+    if (Array.isArray(q?.options) && q.options.length) {
+      const keys = q.options
+        .map(o => (typeof o === 'string' ? o : o?.key))
+        .filter(k => typeof k === 'string' && /^[A-D]$/.test(k));
+      if (keys.length) return new Set(keys);
+    }
+    if (Array.isArray(q?.optionsHtml) && q.optionsHtml.length) {
+      const keys = q.optionsHtml
+        .map((_, i) => String.fromCharCode(65 + i))
+        .filter(k => /^[A-D]$/.test(k));
+      if (keys.length) return new Set(keys);
+    }
+    return new Set(['A', 'B', 'C', 'D']);
+  };
+
   const recordIdentity = r => `${r.hash}|${r.at}|${r.reviewVersion || ''}`;
   const canonical = v => JSON.stringify(v);
   const sortRecords = entries => entries.sort((a, b) => a.at.localeCompare(b.at) || canonical(a).localeCompare(canonical(b)));
@@ -55,7 +71,10 @@
       const dedup = new Map();
       for (const r of entries) {
         if (!object(r) || !/^[a-f0-9]{64}$/.test(r.hash) || !/^(?:[A-D]|self-right|self-wrong)$/.test(r.answer) || typeof r.correct !== 'boolean' || !iso(r.at)) throw Error(`作答字段无效：${id}`);
-        if (r.hash === q.hash && q.grading === 'auto' && /^[A-D]$/.test(r.answer) && r.correct !== (r.answer === q.answer)) throw Error(`判分字段不一致：${id}`);
+        if (r.hash === q.hash && q.grading === 'auto' && /^[A-D]$/.test(r.answer)) {
+          if (!validOptionKeys(q).has(r.answer)) throw Error(`作答字段无效：${id}`);
+          if (r.correct !== (r.answer === q.answer)) throw Error(`判分字段不一致：${id}`);
+        }
         if (r.answer === 'self-right' && !r.correct || r.answer === 'self-wrong' && r.correct) throw Error(`自评字段不一致：${id}`);
         if (r.reviewVersion !== undefined && !/^recheck-\d{8}$/.test(r.reviewVersion)) throw Error(`审核版本无效：${id}`);
         const clean = {
@@ -164,8 +183,9 @@
   function currentRecord(q, review, entries = []) {
     if (review?.status === 'disputed') return null;
     const mode = review?.scoring || q.grading;
+    const optKeys = mode === 'auto' ? validOptionKeys(q) : null;
     return entries.findLast(r => r.hash === q.hash &&
-      (mode === 'self' ? /^self-(right|wrong)$/.test(r.answer) : /^[A-D]$/.test(r.answer)) &&
+      (mode === 'self' ? /^self-(right|wrong)$/.test(r.answer) : (/^[A-D]$/.test(r.answer) && optKeys.has(r.answer))) &&
       (review?.status !== 'corrected' || r.reviewVersion === review.recheckId)) || null;
   }
 

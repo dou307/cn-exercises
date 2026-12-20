@@ -24,6 +24,8 @@ import {
   notesHash,
   queueHash,
   examHash,
+  zjuHash,
+  zjuPracticeHash,
 } from "./router.js";
 import { initTheme, cycleTheme } from "./theme.js";
 import { initShortcuts, openShortcutsHelp } from "./shortcuts.js";
@@ -34,6 +36,7 @@ import { headingSlug } from "./markdown.js";
 import { hideRightRail } from "./question-toc.js";
 import {
   renderChapterPlayer,
+  renderZjuPlayer,
   renderSingleQuestion,
   renderQueuePlayer,
   createCustomQueue,
@@ -257,7 +260,57 @@ function renderSidebar(route) {
     );
   }
 
+  const zjuBanks = dataset.zjuBanks || [];
+  if (zjuBanks.length) {
+    const g4 = el("div", { class: "nav-group" }, [
+      el("div", { class: "nav-label", text: `浙大计院题库（${dataset.zjuQuestions.length} 题）` }),
+      navItem({
+        href: zjuHash(),
+        icon: "🎓",
+        label: "题库总览",
+        count: dataset.zjuQuestions.length,
+        active: route.view === "zju" && !route.bankId,
+      }),
+    ]);
+    zjuBanks.forEach((bank, idx) => {
+      const prog = getBankProgress(bank);
+      const pct = prog.total ? Math.round((prog.covered / prog.total) * 100) : 0;
+      const isActive =
+        (route.view === "zju" || route.view === "zju-practice") && route.bankId === bank.id;
+      g4.appendChild(
+        navItem({
+          href: zjuHash(bank.id),
+          no: prog.passed ? "✓" : `Z${idx + 1}`,
+          label: bank.shortTitle,
+          count: bank.totalCount,
+          active: isActive,
+          miniPct: pct,
+          done: prog.passed,
+        })
+      );
+    });
+    host.replaceChildren(g1, g2, g3, g4);
+    return;
+  }
+
   host.replaceChildren(g1, g2, g3);
+}
+
+function getBankProgress(bank) {
+  const scorable = (bank?.questions || []).filter((q) => !q.disputed);
+  let mastered = 0;
+  let wrong = 0;
+  for (const q of scorable) {
+    const st = store.getStatus(q);
+    if (st === "correct") mastered += 1;
+    else if (st === "wrong") wrong += 1;
+  }
+  const total = scorable.length;
+  const covered = mastered + wrong;
+  const coverRate = total ? covered / total : 0;
+  const accuracy = covered ? mastered / covered : 0;
+  const passed = total > 0 && coverRate >= 0.85 && accuracy >= 0.85 && wrong === 0;
+  return { total, covered, mastered, wrong, coverRate, accuracy, passed };
 }
 
 /* ---------- 通用题目列表项渲染 ---------- */
@@ -271,7 +324,11 @@ function buildQuestionRow(q, { terms = [], showChapter = false, showNotes = fals
   row.appendChild(
     el("span", {
       class: "no",
-      text: showChapter ? `C${q.noteChapter}·${q.sourceLabel.replace(/^第\s*|\s*题$/g, "").replace(/^补充题\s*/, "补")}` : q.sourceLabel,
+      text: showChapter
+        ? q.isZjuBank
+          ? q.sourceLabel.replace(/^LKJ作业/, "作业").replace(/^Quiz1-/, "Q1-").replace(/^抓包题\((\d+)\)$/, "抓包$1")
+          : `C${q.noteChapter}·${q.sourceLabel.replace(/^第\s*|\s*题$/g, "").replace(/^补充题\s*/, "补")}`
+        : q.sourceLabel.replace(/^LKJ作业/, "作业"),
     })
   );
   const txt = el("span", { class: "txt" });
@@ -492,12 +549,40 @@ function renderHome(container, dataset) {
       partsWrap.appendChild(bandEl);
     }
 
+    // 浙大计院核心题库专区快捷卡（独立于 408 七章分母）
+    const zjuAll = dataset.zjuQuestions || [];
+    let zjuBanner = null;
+    if (zjuAll.length) {
+      const zjuProg = getBankProgress({ questions: zjuAll });
+      const zjuAuto = zjuAll.filter((q) => q.isAuto).length;
+      zjuBanner = el("section", { class: "card zju-home-card" }, [
+        el("div", { class: "zju-home-main" }, [
+          el("div", { class: "badges" }, [
+            el("span", { class: "badge core", text: "浙大计院专区" }),
+            el("span", { class: "badge", text: `${dataset.zjuBanks.length} 套题库 · ${zjuAll.length} 题` }),
+            el("span", { class: "badge ok", text: `已答 ${zjuProg.covered}/${zjuProg.total}` }),
+          ]),
+          el("h2", { style: "margin:8px 0 4px", text: "浙大计院期末核心题库（LKJ100 / 许海涛 / 陆魁军）" }),
+          el("p", {
+            class: "sub",
+            style: "margin-bottom:0",
+            text: `独立计分不扰 408 进度 · ${zjuAuto} 道自动判分英文单选 + 抓包/计算大题 · 全题联动 Obsidian 笔记与 AI 助教`,
+          }),
+        ]),
+        el("div", { class: "actions zju-home-actions" }, [
+          el("a", { href: zjuPracticeHash("lkj100"), class: "btn primary small", text: "⚡ 刷 LKJ 英文百题" }),
+          el("a", { href: zjuHash(), class: "btn small", text: "进入浙大专区" }),
+          el("a", { href: examHash({ preset: "zju40" }), class: "btn small ghost", text: "40 题英文模考" }),
+        ]),
+      ]);
+    }
+
     // 底部简洁状态条
     const footCard = el("section", { class: "card records-bar-card" }, [
       el("div", { class: "records-bar-info" }, [
         el("span", {
           class: "sprint-meta-text",
-          text: `已记录 ${summary.totalCovered}/${summary.totalScorable} 题（含第 7 章 24 道原创补充，35 道争议题不计分） · 同步：${store.getSyncStatus()}`,
+          text: `408 七章已记录 ${summary.totalCovered}/${summary.totalScorable} 题（含第 7 章 24 道原创补充，35 道争议题不计分） · 同步：${store.getSyncStatus()}`,
         }),
       ]),
       el("div", { class: "actions", style: "margin-top:0" }, [
@@ -506,7 +591,7 @@ function renderHome(container, dataset) {
       ]),
     ]);
 
-    container.replaceChildren(hero, banner, partsWrap, footCard);
+    container.replaceChildren(...[hero, banner, partsWrap, zjuBanner, footCard].filter(Boolean));
   }
 
   draw();
@@ -587,11 +672,20 @@ function renderChapter(container, route, dataset) {
       if (statusFilter === "starred" && !store.isStarred(q.id)) return false;
       if (statusFilter === "disputed" && st !== "disputed") return false;
       if (typeFilter === "auto" && !q.isAuto) return false;
-      if (typeFilter === "self" && q.isAuto) return false;
+      if (typeFilter === "self" && (q.isAuto || q.disputed)) return false;
       if (reviewFilter !== "all" && q.reviewStatus !== reviewFilter) return false;
       if (term && !q.searchHaystack.includes(term)) return false;
       return true;
     });
+  }
+
+  let chapterLaunchBtn = null;
+  let chapterMoreOpen = false;
+  function syncChapterLaunchBtn() {
+    if (!chapterLaunchBtn) return;
+    const cnt = filteredQuestions().length;
+    chapterLaunchBtn.disabled = cnt === 0;
+    chapterLaunchBtn.textContent = `连刷当前 ${cnt} 题 →`;
   }
 
   function renderFilterControls() {
@@ -632,6 +726,7 @@ function renderChapter(container, route, dataset) {
       disabled: matched.length === 0,
       text: `连刷当前 ${matched.length} 题 →`,
     });
+    chapterLaunchBtn = launchBtn;
     launchBtn.addEventListener("click", () => {
       const ids = filteredQuestions().map((q) => q.id);
       if (!ids.length) return;
@@ -642,7 +737,10 @@ function renderChapter(container, route, dataset) {
       el("div", { class: "chapter-filter-head" }, [seg, chips, launchBtn])
     );
 
-    const more = el("details", { class: "plan-tip-fold", style: "margin-top:10px" });
+    const more = el("details", { class: "plan-tip-fold", style: "margin-top:10px", open: chapterMoreOpen });
+    more.addEventListener("toggle", () => {
+      chapterMoreOpen = more.open;
+    }, { signal });
     more.appendChild(el("summary", { text: "更多筛选（题型 / 审核结论 / 关键词）" }));
     const row = el("div", { class: "filters", style: "margin:8px 0 0" });
 
@@ -684,7 +782,23 @@ function renderChapter(container, route, dataset) {
     filterCard.appendChild(more);
   }
 
+  const sectionOpenState = new Map();
+  let listRenderController = null;
+
   function renderLists() {
+    for (const d of listsWrap.querySelectorAll("details[data-section-key]")) {
+      const k = d.dataset.sectionKey;
+      if (!k) continue;
+      const liveOpen = Boolean(d.open);
+      const prevDefault = d.dataset.defaultOpen === "1";
+      if (liveOpen !== prevDefault || sectionOpenState.has(k)) {
+        sectionOpenState.set(k, liveOpen);
+      }
+    }
+    listRenderController?.abort();
+    listRenderController = new AbortController();
+    const listSignal = listRenderController.signal;
+
     const matched = filteredQuestions();
     const terms = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
     listsWrap.replaceChildren();
@@ -701,7 +815,20 @@ function renderChapter(container, route, dataset) {
         bySec.get(q.sourceSection).items.push(q);
       }
       for (const [secId, grp] of bySec) {
-        const fold = el("details", { class: "card section-fold-card", open: true });
+        const defaultOpen = true;
+        const isOpen = sectionOpenState.has(secId) ? sectionOpenState.get(secId) : defaultOpen;
+        const fold = el("details", {
+          class: "card section-fold-card",
+          open: isOpen,
+          "data-section-key": secId,
+          "data-default-open": defaultOpen ? "1" : "0",
+        });
+        fold.addEventListener("toggle", () => {
+          const liveOpen = Boolean(fold.open);
+          if (liveOpen !== defaultOpen || sectionOpenState.has(secId)) {
+            sectionOpenState.set(secId, liveOpen);
+          }
+        }, { signal: listSignal });
         fold.appendChild(
           el("summary", {}, [
             el("span", { class: "section-fold-title", text: grp.title }),
@@ -710,7 +837,7 @@ function renderChapter(container, route, dataset) {
         );
         const body = el("div", { class: "section-fold-body" });
         const ul = el("ul", { class: "qlist" });
-        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal })));
+        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
         body.append(
           ul,
           el("div", { class: "actions", style: "margin-top:8px" }, [
@@ -750,7 +877,7 @@ function renderChapter(container, route, dataset) {
           ])
         );
         const ul = el("ul", { class: "qlist" });
-        items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal })));
+        items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
         secCard.appendChild(ul);
         listsWrap.appendChild(secCard);
       }
@@ -764,10 +891,375 @@ function renderChapter(container, route, dataset) {
 
   const onChange = () => {
     renderHeader();
+    syncChapterLaunchBtn();
     renderLists();
   };
   window.addEventListener("cn-exercises:changed", onChange, { signal });
-  return () => controller.abort();
+  return () => {
+    listRenderController?.abort();
+    controller.abort();
+  };
+}
+
+/* ---------- 2b. 浙大计院核心题库专区（#/zju 与 #/zju/:bankId） ---------- */
+
+function renderZjuHub(container, route, dataset) {
+  const bank = route.bankId ? dataset.zjuBankMap.get(route.bankId) : null;
+  if (route.bankId && !bank) {
+    container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "未找到该浙大计院子题库。" })]));
+    return () => {};
+  }
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const baseQuestions = bank ? bank.questions : dataset.zjuQuestions;
+
+  let groupMode = route.params.group === "chapter" ? "chapter" : route.params.group === "topic" ? "topic" : "section";
+  let statusFilter = route.params.status || "all";
+  let chapterFilter = route.params.ch && /^[1-7]$/.test(String(route.params.ch)) ? Number(route.params.ch) : 0;
+  let typeFilter = "all";
+  let keyword = "";
+
+  const headCard = el("section", { class: "card" });
+  const banksGridWrap = bank ? null : el("section", { class: "zju-bank-grid" });
+  const filterCard = el("section", { class: "card" });
+  const listsWrap = el("div", { class: "chapter-lists" });
+
+  function renderHeader() {
+    const prog = getBankProgress({ questions: baseQuestions });
+    const okW = prog.total ? Math.round((prog.mastered / prog.total) * 100) : 0;
+    const badW = prog.total ? Math.round((prog.wrong / prog.total) * 100) : 0;
+    const autoCnt = baseQuestions.filter((q) => q.isAuto).length;
+    const dispCnt = baseQuestions.filter((q) => q.disputed).length;
+
+    const actions = bank
+      ? [
+          el("a", { href: zjuPracticeHash(bank.id), class: "btn primary small", text: "连续刷本题库" }),
+          el("a", { href: examHash({ preset: "zju40" }), class: "btn small ghost", text: "40 题英文模考" }),
+        ]
+      : [
+          el("a", { href: examHash({ preset: "zju40" }), class: "btn primary small", text: "⏱ 40 题英文模考" }),
+        ];
+
+    headCard.replaceChildren(
+      el("div", { class: "chapter-hero-row" }, [
+        el("div", {}, [
+          el("div", { class: "crumbs" }, [
+            el("a", { href: bank ? zjuHash() : "#/", text: bank ? "← 返回浙大计院题库总览" : "← 返回工作台" }),
+          ]),
+          el("h1", { text: bank ? bank.title : "浙大计院核心题库专区" }),
+          el("p", {
+            class: "sub",
+            style: "margin-bottom:0",
+            text: `${baseQuestions.length} 题（${autoCnt} 单选自动判分${dispCnt ? ` · ${dispCnt} 题争议不计分` : ""}）· 已答 ${prog.covered}/${prog.total} · 掌握 ${prog.mastered}`,
+          }),
+          bank?.subtitle ? el("p", { class: "sub", style: "margin:4px 0 0;font-size:13px", text: bank.subtitle }) : null,
+        ].filter(Boolean)),
+        el("div", { class: "actions", style: "margin-top:0" }, actions),
+      ]),
+      el("div", { class: "chapter-hero-progress" }, [
+        el("div", { class: "dual-bar is-tall" }, [
+          el("i", { class: "bar-ok", style: `width:${okW}%` }),
+          el("i", { class: "bar-bad", style: `width:${badW}%` }),
+        ]),
+      ])
+    );
+
+    if (banksGridWrap) {
+      banksGridWrap.replaceChildren();
+      for (const b of dataset.zjuBanks) {
+        const bp = getBankProgress(b);
+        const bok = bp.total ? Math.round((bp.mastered / bp.total) * 100) : 0;
+        const bbad = bp.total ? Math.round((bp.wrong / bp.total) * 100) : 0;
+        const bCard = el("article", { class: "card zju-bank-card" }, [
+          el("div", { class: "chapter-card-top" }, [
+            el("div", { class: "chapter-card-pills" }, [
+              el("span", { class: "chapter-no-pill", text: b.tag || "题库" }),
+              el("span", { class: "badge", text: `${b.autoCount} 单选 · ${b.totalCount} 题` }),
+            ]),
+          ]),
+          el("a", { href: zjuHash(b.id), class: "chapter-card-title-link" }, [
+            el("h3", { class: "chapter-card-zh", text: b.title }),
+            el("p", { class: "chapter-card-en", text: b.subtitle }),
+          ]),
+          el("div", { class: "chapter-card-prog" }, [
+            el("div", { class: "dual-bar" }, [
+              el("i", { class: "bar-ok", style: `width:${bok}%` }),
+              el("i", { class: "bar-bad", style: `width:${bbad}%` }),
+            ]),
+            el("div", { class: "chapter-card-meta" }, [
+              el("span", { class: bp.passed ? "is-ok" : "", text: `掌握 ${bp.mastered}/${bp.total}` }),
+              el("span", { text: `覆盖 ${Math.round(bp.coverRate * 100)}%` }),
+            ]),
+          ]),
+          el("div", { class: "chapter-card-actions" }, [
+            el("a", { href: zjuPracticeHash(b.id), class: "btn small primary", text: "连续刷题" }),
+            el("a", { href: zjuHash(b.id), class: "btn small", text: "查看题单" }),
+          ]),
+        ]);
+        banksGridWrap.appendChild(bCard);
+      }
+    }
+  }
+
+  function filteredQuestions() {
+    const term = keyword.trim().toLowerCase();
+    return baseQuestions.filter((q) => {
+      const st = store.getStatus(q);
+      if (chapterFilter && q.noteChapter !== chapterFilter) return false;
+      if (statusFilter === "unanswered" && st !== "unanswered") return false;
+      if (statusFilter === "wrong" && st !== "wrong") return false;
+      if (statusFilter === "starred" && !store.isStarred(q.id)) return false;
+      if (statusFilter === "disputed" && st !== "disputed") return false;
+      if (typeFilter === "auto" && !q.isAuto) return false;
+      if (typeFilter === "self" && (q.isAuto || q.disputed)) return false;
+      if (term && !q.searchHaystack.includes(term)) return false;
+      return true;
+    });
+  }
+
+  let zjuLaunchBtn = null;
+  let zjuMoreOpen = false;
+  function syncZjuLaunchBtn() {
+    if (!zjuLaunchBtn) return;
+    const cnt = filteredQuestions().length;
+    zjuLaunchBtn.disabled = cnt === 0;
+    zjuLaunchBtn.textContent = `连刷当前 ${cnt} 题 →`;
+  }
+
+  function renderFilterControls() {
+    filterCard.replaceChildren();
+    const matched = filteredQuestions();
+
+    const seg = el("div", { class: "seg", role: "group", "aria-label": "分组方式" });
+    for (const [k, label] of [["section", "按原卷小节"], ["chapter", "按对应章节"], ["topic", "按笔记考点"]]) {
+      const b = el("button", { type: "button", "aria-pressed": String(groupMode === k), text: label });
+      b.addEventListener("click", () => {
+        groupMode = k;
+        renderFilterControls();
+        renderLists();
+      }, { signal });
+      seg.appendChild(b);
+    }
+
+    const chips = el("div", { class: "chips" });
+    for (const [k, label] of [
+      ["all", "全部"],
+      ["unanswered", "未作答"],
+      ["wrong", "错题"],
+      ["starred", "已收藏"],
+      ["disputed", "有争议"],
+    ]) {
+      const c = el("button", { type: "button", class: "chip", "aria-pressed": String(statusFilter === k), text: label });
+      c.addEventListener("click", () => {
+        statusFilter = k;
+        renderFilterControls();
+        renderLists();
+      }, { signal });
+      chips.appendChild(c);
+    }
+
+    const launchBtn = el("button", {
+      type: "button",
+      class: "btn small launch-filtered-btn",
+      disabled: matched.length === 0,
+      text: `连刷当前 ${matched.length} 题 →`,
+    });
+    zjuLaunchBtn = launchBtn;
+    launchBtn.addEventListener("click", () => {
+      const ids = filteredQuestions().map((q) => q.id);
+      if (!ids.length) return;
+      navigate(createCustomQueue(`${bank ? bank.shortTitle : "浙大计院题库"}筛选队列`, ids, { backHref: zjuHash(bank?.id || "") }));
+    }, { signal });
+
+    filterCard.append(el("div", { class: "chapter-filter-head" }, [seg, chips, launchBtn]));
+
+    const more = el("details", { class: "plan-tip-fold", style: "margin-top:10px", open: zjuMoreOpen });
+    more.addEventListener("toggle", () => {
+      zjuMoreOpen = more.open;
+    }, { signal });
+    more.appendChild(el("summary", { text: "更多筛选（按对应章节 / 题型 / 关键词）" }));
+    const row = el("div", { class: "filters", style: "margin:8px 0 0" });
+
+    const searchInput = el("input", {
+      type: "search",
+      class: "setting-input",
+      style: "max-width:260px;padding:6px 10px",
+      placeholder: "搜索英文关键词、协议或题号…",
+      value: keyword,
+    });
+    searchInput.addEventListener("input", () => {
+      keyword = searchInput.value;
+      const cnt = filteredQuestions().length;
+      launchBtn.disabled = cnt === 0;
+      launchBtn.textContent = `连刷当前 ${cnt} 题 →`;
+      renderLists();
+    }, { signal });
+
+    const chSel = el("select", { class: "select", "aria-label": "按对应章节筛选" });
+    chSel.innerHTML = `<option value="0">全部关联章节</option>${dataset.chapters.map((c) => `<option value="${c.id}">第 ${c.id} 章 · ${c.titleZh}</option>`).join("")}`;
+    chSel.value = String(chapterFilter);
+    chSel.addEventListener("change", () => {
+      chapterFilter = Number(chSel.value) || 0;
+      renderFilterControls();
+      renderLists();
+    }, { signal });
+
+    const typeSel = el("select", { class: "select", "aria-label": "题型筛选" });
+    typeSel.innerHTML = `<option value="all">全部题型</option><option value="auto">单选（自动判分）</option><option value="self">综合 / 计算自评</option>`;
+    typeSel.value = typeFilter;
+    typeSel.addEventListener("change", () => {
+      typeFilter = typeSel.value;
+      renderFilterControls();
+      renderLists();
+    }, { signal });
+
+    row.append(searchInput, chSel, typeSel);
+    more.appendChild(row);
+    filterCard.appendChild(more);
+  }
+
+  const sectionOpenState = new Map();
+  let listRenderController = null;
+
+  function renderLists() {
+    for (const d of listsWrap.querySelectorAll("details[data-section-key]")) {
+      const k = d.dataset.sectionKey;
+      if (!k) continue;
+      const liveOpen = Boolean(d.open);
+      const prevDefault = d.dataset.defaultOpen === "1";
+      if (liveOpen !== prevDefault || sectionOpenState.has(k)) {
+        sectionOpenState.set(k, liveOpen);
+      }
+    }
+    listRenderController?.abort();
+    listRenderController = new AbortController();
+    const listSignal = listRenderController.signal;
+
+    const matched = filteredQuestions();
+    const terms = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    listsWrap.replaceChildren();
+
+    if (!matched.length) {
+      listsWrap.appendChild(el("section", { class: "card" }, [el("p", { class: "empty", text: "当前筛选下暂无题目。" })]));
+      return;
+    }
+
+    if (groupMode === "section") {
+      const bySec = new Map();
+      for (const q of matched) {
+        const key = `${q.bankId}::${q.sourceSection}`;
+        if (!bySec.has(key)) {
+          bySec.set(key, {
+            bankId: q.bankId,
+            secId: q.sourceSection,
+            title: bank ? q.sectionTitle : `${q.bankTitle} · ${q.sectionTitle}`,
+            items: [],
+          });
+        }
+        bySec.get(key).items.push(q);
+      }
+      for (const [secKey, grp] of bySec) {
+        const defaultOpen = Boolean(bank) || bySec.size <= 4;
+        const isOpen = sectionOpenState.has(secKey) ? sectionOpenState.get(secKey) : defaultOpen;
+        const fold = el("details", {
+          class: "card section-fold-card",
+          open: isOpen,
+          "data-section-key": secKey,
+          "data-default-open": defaultOpen ? "1" : "0",
+        });
+        fold.addEventListener("toggle", () => {
+          const liveOpen = Boolean(fold.open);
+          if (liveOpen !== defaultOpen || sectionOpenState.has(secKey)) {
+            sectionOpenState.set(secKey, liveOpen);
+          }
+        }, { signal: listSignal });
+        fold.appendChild(
+          el("summary", {}, [
+            el("span", { class: "section-fold-title", text: grp.title }),
+            el("span", { class: "badge", text: `${grp.items.length} 题` }),
+          ])
+        );
+        const body = el("div", { class: "section-fold-body" });
+        const ul = el("ul", { class: "qlist" });
+        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
+        body.append(
+          ul,
+          el("div", { class: "actions", style: "margin-top:8px" }, [
+            el("a", { href: zjuPracticeHash(grp.bankId, { section: grp.secId }), class: "btn small ghost", text: "连续刷本小节 →" }),
+          ])
+        );
+        fold.appendChild(body);
+        listsWrap.appendChild(fold);
+      }
+    } else if (groupMode === "chapter") {
+      for (const ch of dataset.chapters) {
+        const items = matched.filter((q) => q.noteChapter === ch.id);
+        if (!items.length) continue;
+        const secCard = el("section", { class: "card" });
+        secCard.appendChild(
+          el("div", { class: "topic-group-head" }, [
+            el("div", { class: "badges" }, [
+              el("h3", { style: "margin:0", text: `第 ${ch.id} 章 · ${ch.titleZh}` }),
+              el("span", { class: "badge", text: `${items.length} 题` }),
+            ]),
+            el("div", { class: "actions", style: "margin-top:0" }, [
+              el("a", { href: notesHash(ch.id), class: "btn small obsidian-ghost", text: "看本章笔记" }),
+            ]),
+          ])
+        );
+        const ul = el("ul", { class: "qlist" });
+        items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
+        secCard.appendChild(ul);
+        listsWrap.appendChild(secCard);
+      }
+    } else {
+      const byTopic = new Map();
+      for (const q of matched) {
+        const key = `${q.noteChapter}::${q.primaryTopic || "未分类考点"}`;
+        if (!byTopic.has(key)) byTopic.set(key, { chId: q.noteChapter, topic: q.primaryTopic || "未分类考点", items: [] });
+        byTopic.get(key).items.push(q);
+      }
+      for (const [, grp] of byTopic) {
+        const secCard = el("section", { class: "card" });
+        secCard.appendChild(
+          el("div", { class: "topic-group-head" }, [
+            el("div", { class: "badges" }, [
+              el("h3", { style: "margin:0", text: grp.topic }),
+              el("span", { class: "badge", text: `第 ${grp.chId} 章 · ${grp.items.length} 题` }),
+            ]),
+            el("div", { class: "actions", style: "margin-top:0" }, [
+              el("a", {
+                href: notesHash(grp.chId, { section: headingSlug(grp.topic) }),
+                class: "btn small obsidian-ghost",
+                text: "看本节笔记",
+              }),
+            ]),
+          ])
+        );
+        const ul = el("ul", { class: "qlist" });
+        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
+        secCard.appendChild(ul);
+        listsWrap.appendChild(secCard);
+      }
+    }
+  }
+
+  renderHeader();
+  renderFilterControls();
+  renderLists();
+  container.replaceChildren(...[headCard, banksGridWrap, filterCard, listsWrap].filter(Boolean));
+
+  const onChange = () => {
+    renderHeader();
+    syncZjuLaunchBtn();
+    renderLists();
+  };
+  window.addEventListener("cn-exercises:changed", onChange, { signal });
+  return () => {
+    listRenderController?.abort();
+    controller.abort();
+  };
 }
 
 /* ---------- 3. 考点专项视图（#/topic/:chapterId/:topic） ---------- */
@@ -1336,7 +1828,8 @@ function renderRoute() {
   appState.disposeView = null;
   setQuestionProgress(null);
 
-  const isRailView = route.view === "practice" || route.view === "question" || route.view === "queue";
+  const isRailView =
+    route.view === "practice" || route.view === "zju-practice" || route.view === "question" || route.view === "queue";
   if (!isRailView) hideRightRail();
 
   renderSidebar(route);
@@ -1355,7 +1848,9 @@ function renderRoute() {
       },
     });
   } else if (route.view === "chapter") appState.disposeView = renderChapter(container, route, dataset);
+  else if (route.view === "zju") appState.disposeView = renderZjuHub(container, route, dataset);
   else if (route.view === "practice") appState.disposeView = renderChapterPlayer(container, route, dataset);
+  else if (route.view === "zju-practice") appState.disposeView = renderZjuPlayer(container, route, dataset);
   else if (route.view === "question") appState.disposeView = renderSingleQuestion(container, route, dataset);
   else if (route.view === "queue") appState.disposeView = renderQueuePlayer(container, route, dataset);
   else if (route.view === "topic") appState.disposeView = renderTopicView(container, route, dataset);

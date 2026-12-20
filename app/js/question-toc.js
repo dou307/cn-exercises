@@ -259,7 +259,16 @@ export function showRightRail({
       for (const q of grp.items) {
         const st = store.getStatus(q);
         const starred = store.isStarred(q.id);
-        const shortNo = q.sourceLabel.replace(/^第\s*|\s*题$/g, "").replace(/^补充题\s*/, "补").replace(/^综合题\s*/, "综");
+        const shortNo = q.sourceLabel
+          .replace(/^第\s*|\s*题$/g, "")
+          .replace(/^补充题\s*/, "补")
+          .replace(/^综合题\s*/, "综")
+          .replace(/^LKJ-/, "")
+          .replace(/^Quiz1-/, "Q1-")
+          .replace(/^测试2-/, "测2-")
+          .replace(/^HW/, "")
+          .replace(/^LKJ作业/, "")
+          .replace(/^抓包题\((\d+)\)$/, "抓$1");
         const a = el("a", {
           href: questionHash(q.id),
           class: `question-toc-link${starred ? " is-fav" : ""}`,

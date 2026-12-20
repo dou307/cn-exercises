@@ -87,8 +87,9 @@ export async function loadDataset() {
       "../data/reviews/all.json",
       "../data/mappings.json",
       "../data/ch7-bundle.json",
+      "../data/zju-bundle.json",
     ];
-    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement] = await Promise.all(
+    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement, zjuBundle] = await Promise.all(
       paths.map((p) =>
         fetch(p).then((r) => {
           if (!r.ok) throw new Error(`加载失败：${p}`);
@@ -97,9 +98,11 @@ export async function loadDataset() {
       )
     );
 
-    const allRawQuestions = [...rawQuestions, ...(supplement.questions || [])];
-    const allReviews = [...rawReviews, ...(supplement.reviews || [])];
-    const allMappings = [...rawMappings, ...(supplement.mappings || [])];
+    const allRawQuestions = [...rawQuestions, ...(supplement.questions || []), ...(zjuBundle.questions || [])];
+    const allReviews = [...rawReviews, ...(supplement.reviews || []), ...(zjuBundle.reviews || [])];
+    const allMappings = [...rawMappings, ...(supplement.mappings || []), ...(zjuBundle.mappings || [])];
+    const rawZjuBanks = zjuBundle.banks || [];
+    const bankOrder = new Map(rawZjuBanks.map((b, i) => [b.id, i]));
 
     const noteByChapter = new Map(rawNotes.map((n) => [Number(n.chapter), n]));
     const reviewById = new Map(allReviews.map((r) => [r.questionId, r]));
@@ -131,7 +134,10 @@ export async function loadDataset() {
       const stemText = htmlToPlain(raw.stemHtml);
       const options = isAuto ? parseChoiceOptions(raw.optionsHtml) : [];
       const optionsPlain = (raw.optionsHtml || []).map(htmlToPlain).join(" ");
-      const secTitle = resolveSectionTitle(raw.sourceSection);
+      const isZjuBank = Boolean(raw.isZjuBank);
+      const bankId = raw.bankId || "";
+      const bankTitle = raw.bankTitle || "";
+      const secTitle = raw.sourceSectionTitle || resolveSectionTitle(raw.sourceSection);
 
       return {
         ...raw,
@@ -141,7 +147,10 @@ export async function loadDataset() {
         disputed,
         corrected,
         isAuto,
-        isSupplement: Number(raw.sourceChapter) === 7,
+        isZjuBank,
+        bankId,
+        bankTitle,
+        isSupplement: !isZjuBank && Number(raw.sourceChapter) === 7,
         chapterTitle: chapterMeta.titleZh,
         noteFile: note ? `${note.name}.md` : chapterMeta.noteFile,
         sectionTitle: secTitle,
@@ -150,17 +159,27 @@ export async function loadDataset() {
         topicKeys,
         stemText,
         options,
-        searchHaystack: `${raw.id} ${raw.sourceLabel} ${raw.sourceHeading} ${secTitle} ${primaryTopic} ${topicTitles.join(" ")} ${stemText} ${optionsPlain}`.toLowerCase(),
+        searchHaystack: `${raw.id} ${bankId} ${bankTitle} ${raw.sourceLabel} ${raw.sourceHeading} ${secTitle} ${primaryTopic} ${topicTitles.join(" ")} ${stemText} ${optionsPlain}`.toLowerCase(),
       };
     });
 
-    questions.sort(
-      (a, b) =>
+    questions.sort((a, b) => {
+      if (a.isZjuBank !== b.isZjuBank) return a.isZjuBank ? 1 : -1;
+      if (a.isZjuBank) {
+        return (
+          (bankOrder.get(a.bankId) ?? 99) - (bankOrder.get(b.bankId) ?? 99) ||
+          a.sourceOrdinal - b.sourceOrdinal
+        );
+      }
+      return (
         a.noteChapter - b.noteChapter ||
         a.sourceSection.localeCompare(b.sourceSection, "zh-CN", { numeric: true }) ||
         a.sourceOrdinal - b.sourceOrdinal
-    );
+      );
+    });
 
+    const coreQuestions = questions.filter((q) => !q.isZjuBank);
+    const zjuQuestions = questions.filter((q) => q.isZjuBank);
     const byId = new Map(questions.map((q) => [q.id, q]));
     const sectionsByChapter = new Map();
     const topicMap = new Map();
@@ -170,17 +189,19 @@ export async function loadDataset() {
     }
 
     for (const q of questions) {
-      const secMap = sectionsByChapter.get(q.noteChapter);
-      if (secMap) {
-        if (!secMap.has(q.sourceSection)) {
-          secMap.set(q.sourceSection, {
-            id: q.sourceSection,
-            title: q.sectionTitle,
-            chapterId: q.noteChapter,
-            questions: [],
-          });
+      if (!q.isZjuBank) {
+        const secMap = sectionsByChapter.get(q.noteChapter);
+        if (secMap) {
+          if (!secMap.has(q.sourceSection)) {
+            secMap.set(q.sourceSection, {
+              id: q.sourceSection,
+              title: q.sectionTitle,
+              chapterId: q.noteChapter,
+              questions: [],
+            });
+          }
+          secMap.get(q.sourceSection).questions.push(q);
         }
-        secMap.get(q.sourceSection).questions.push(q);
       }
 
       if (q.primaryTopic) {
@@ -201,7 +222,8 @@ export async function loadDataset() {
 
     const chapters = CHAPTER_META.map((ch) => {
       const note = noteByChapter.get(ch.id);
-      const chQuestions = questions.filter((q) => q.noteChapter === ch.id);
+      const chQuestions = coreQuestions.filter((q) => q.noteChapter === ch.id);
+      const chZjuQuestions = zjuQuestions.filter((q) => q.noteChapter === ch.id);
       const scorable = chQuestions.filter((q) => !q.disputed);
       const autoQuestions = chQuestions.filter((q) => q.isAuto);
       const disputedCount = chQuestions.filter((q) => q.disputed).length;
@@ -213,6 +235,7 @@ export async function loadDataset() {
         noteName: note?.name || ch.noteFile.replace(/\.md$/i, ""),
         noteHeadings: note?.headings || [],
         questions: chQuestions,
+        zjuQuestions: chZjuQuestions,
         totalCount: chQuestions.length,
         scorableCount: scorable.length,
         autoCount: autoQuestions.length,
@@ -223,11 +246,44 @@ export async function loadDataset() {
       };
     });
 
+    const zjuBanks = rawZjuBanks.map((bank) => {
+      const bQuestions = zjuQuestions.filter((q) => q.bankId === bank.id);
+      const scorable = bQuestions.filter((q) => !q.disputed);
+      const autoQuestions = bQuestions.filter((q) => q.isAuto);
+      const disputedCount = bQuestions.filter((q) => q.disputed).length;
+      const secMap = new Map();
+      for (const q of bQuestions) {
+        if (!secMap.has(q.sourceSection)) {
+          secMap.set(q.sourceSection, {
+            id: q.sourceSection,
+            title: q.sectionTitle,
+            bankId: bank.id,
+            questions: [],
+          });
+        }
+        secMap.get(q.sourceSection).questions.push(q);
+      }
+      return {
+        ...bank,
+        questions: bQuestions,
+        totalCount: bQuestions.length,
+        scorableCount: scorable.length,
+        autoCount: autoQuestions.length,
+        disputedCount,
+        sections: [...secMap.values()],
+      };
+    });
+    const zjuBankMap = new Map(zjuBanks.map((b) => [b.id, b]));
+
     const chapterMap = new Map(chapters.map((c) => [c.id, c]));
     const topics = [...topicMap.values()];
 
     cachedDataset = {
       questions,
+      coreQuestions,
+      zjuQuestions,
+      zjuBanks,
+      zjuBankMap,
       byId,
       chapters,
       chapterMap,

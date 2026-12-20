@@ -1,12 +1,13 @@
 /** 全局命令面板。Ctrl+K 和顶栏按钮由应用入口统一绑定。 */
 import { getUI, getStatus, statusLabel } from "./store.js";
-import { buildHash, chapterHash, notesHash, questionHash, queueHash, topicHash, navigate } from "./router.js";
+import { buildHash, chapterHash, notesHash, questionHash, queueHash, topicHash, zjuHash, navigate } from "./router.js";
 import { searchLocalNotes } from "./notes-client.js";
 import { headingSlug } from "./markdown.js";
 
 function groupsFor(dataset, query) {
   const last = dataset.byId.get(getUI().lastQuestionId);
   const shortcuts = [
+    { title: "浙大计院核心题库（LKJ100 / 许海涛 / 陆魁军）", keywords: "zju lkj 100 期末 英文 百题 许海涛 陆魁军", href: zjuHash() },
     { title: "冲刺路线图", href: "#/plan" },
     { title: "艾宾浩斯今日到期盲答复习", href: queueHash({ mode: "due", fresh: "1" }) },
     { title: "错题盲答重刷", href: queueHash({ mode: "wrong", fresh: "1" }) },
@@ -27,6 +28,11 @@ function groupsFor(dataset, query) {
   const words = query.toLowerCase().split(/\s+/);
   const matches = text => words.every(word => text.includes(word));
   const sections = [];
+  for (const b of dataset.zjuBanks || []) {
+    if (matches(`${b.title} ${b.shortTitle} ${b.subtitle} ${b.id} zju 浙大`.toLowerCase())) {
+      sections.push({ title: `浙大题库 · ${b.title}`, detail: `${b.totalCount} 题 · ${b.subtitle}`, href: zjuHash(b.id) });
+    }
+  }
   for (const c of dataset.chapters) {
     const title = `第${c.id}章 · ${c.titleZh}`;
     if (matches(`${title} ${c.titleEn} ${c.noteFile}`.toLowerCase())) {
@@ -44,7 +50,8 @@ function groupsFor(dataset, query) {
   const questions = [];
   for (const q of dataset.questions) {
     if (!matches(q.searchHaystack)) continue;
-    questions.push({ title: q.stemText || q.id, detail: `第${q.noteChapter}章 · ${q.sourceLabel} · ${statusLabel(getStatus(q))}`,
+    const prefix = q.isZjuBank ? `${q.bankTitle} · ${q.sourceLabel}` : `第${q.noteChapter}章 · ${q.sourceLabel}`;
+    questions.push({ title: q.stemText || q.id, detail: `${prefix} · ${statusLabel(getStatus(q))}`,
       href: questionHash(q.id) });
     if (questions.length === 8) break;
   }

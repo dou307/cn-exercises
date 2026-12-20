@@ -135,3 +135,35 @@ test('merge is strictly commutative and idempotent across zero dailyActivity and
   assert.deepEqual(S.merge(rawA, rawB), S.merge(rawB, rawA));
   assert.deepEqual(S.merge(normA, normB), S.merge(normB, normA));
 });
+
+test('zju bank imports and merges alongside 665 baseline and rejects out-of-range option D on 3-option MCQ', () => {
+  const ch7 = require('../data/ch7-bundle.json');
+  const zju = require('../data/zju-bundle.json');
+  const combined = new Map([...questions, ...ch7.questions, ...zju.questions].map(item => [item.id, item]));
+  assert.equal(combined.size, 879);
+
+  const q40 = combined.get('zju-lkj-040');
+  const q107 = combined.get('zju-xht-q1-07'); // 仅 A/B/C 三个选项
+  const qDisp = combined.get('zju-xht-q1-09');
+  const dispReview = zju.reviews.find(r => r.questionId === 'zju-xht-q1-09');
+  assert.equal(q107.optionsHtml.length, 3);
+
+  const zjuIncoming = S.empty();
+  zjuIncoming.records[q40.id] = [{hash: q40.hash, answer: 'A', correct: true, at: '2026-12-17T00:00:00.000Z'}];
+  zjuIncoming.records[q107.id] = [{hash: q107.hash, answer: 'C', correct: true, at: '2026-12-17T00:01:00.000Z'}];
+  zjuIncoming.stars[q40.id] = true;
+  S.validateState(zjuIncoming, combined);
+
+  const merged = S.merge({...S.empty(), records: {[q.id]: [validRecord]}}, zjuIncoming);
+  S.validateState(merged, combined);
+  assert.equal(merged.records[q.id].length, 1);
+  assert.equal(merged.records[q40.id].length, 1);
+  assert.equal(S.currentRecord(qDisp, dispReview, [{hash: qDisp.hash, answer: 'self-right', correct: true, at: '2026-12-17T00:02:00.000Z'}]), null);
+
+  // 三选一题不允许非法选项 D 进入状态或被 currentRecord 接纳
+  const badThreeOpt = S.empty();
+  const badEntry = {hash: q107.hash, answer: 'D', correct: false, at: '2026-12-17T00:03:00.000Z'};
+  badThreeOpt.records[q107.id] = [badEntry];
+  assert.throws(() => S.validateState(badThreeOpt, combined), /作答字段无效/);
+  assert.equal(S.currentRecord(q107, {status: 'verified', scoring: 'auto'}, [badEntry]), null);
+});

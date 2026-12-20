@@ -4,6 +4,7 @@ import re
 import shutil
 from pathlib import Path
 from build_supplement import build
+from build_zju_bank import build_zju
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_EXTS = {".html", ".js", ".css", ".json", ".md", ".txt"}
@@ -35,6 +36,7 @@ def verify_dist_privacy(out: Path) -> None:
 
 def main():
     build()
+    build_zju()
     out = ROOT / "dist"
     if out.exists():
         shutil.rmtree(out)
@@ -42,7 +44,7 @@ def main():
     for folder in ("app", "docs"):
         shutil.copytree(ROOT / folder, out / folder)
     (out / "data/reviews").mkdir(parents=True)
-    for filename in ("questions.json", "mappings.json", "ch7-bundle.json"):
+    for filename in ("questions.json", "mappings.json", "ch7-bundle.json", "zju-bundle.json"):
         shutil.copy2(ROOT / "data" / filename, out / "data" / filename)
     shutil.copy2(ROOT / "data/reviews/all.json", out / "data/reviews/all.json")
     notes = json.loads((ROOT / "data/notes.json").read_text(encoding="utf-8"))
@@ -60,7 +62,8 @@ def main():
         "Source: https://github.com/jlshdsdk/kaoyan-408-networks\n"
         "Snapshot: 4efa1e80be9d44b9485c6b2420fc26be01c0deca\n"
         "Original source notice: personal study only; no commercial use or redistribution. No additional license is granted by this site.\n"
-        "Chapter 7: original supplemental exercises.\n",
+        "Chapter 7: original supplemental exercises.\n"
+        "ZJU CN Bank: curated lkj100, XHT quizzes/homeworks, and LKJ homeworks for personal study.\n",
         encoding="utf-8",
     )
     verify_dist_privacy(out)
