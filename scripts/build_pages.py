@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from build_supplement import build
 from build_zju_bank import build_zju
+from validate_en_overlay import validate_en_overlay
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_EXTS = {".html", ".js", ".css", ".json", ".md", ".txt"}
@@ -37,6 +38,7 @@ def verify_dist_privacy(out: Path) -> None:
 def main():
     build()
     build_zju()
+    validate_en_overlay(ROOT)
     out = ROOT / "dist"
     if out.exists():
         shutil.rmtree(out)
@@ -44,7 +46,7 @@ def main():
     for folder in ("app", "docs"):
         shutil.copytree(ROOT / folder, out / folder)
     (out / "data/reviews").mkdir(parents=True)
-    for filename in ("questions.json", "mappings.json", "ch7-bundle.json", "zju-bundle.json"):
+    for filename in ("questions.json", "mappings.json", "ch7-bundle.json", "zju-bundle.json", "en-overlay.json"):
         shutil.copy2(ROOT / "data" / filename, out / "data" / filename)
     shutil.copy2(ROOT / "data/reviews/all.json", out / "data/reviews/all.json")
     notes = json.loads((ROOT / "data/notes.json").read_text(encoding="utf-8"))

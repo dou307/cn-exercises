@@ -45,7 +45,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 高频大头",
     suggestedDays: 4.5,
     daySlot: "Day 4–8",
-    focusTip: "全库第二大章（164 题）！主攻 CRC 模 2 除法、停等/GBN/SR 滑动窗口（记住 Wₜ + Wᵣ ≤ 2ⁿ 与信道利用率）、CSMA/CD 争用期与最短帧长 64B、以太网交换机自学习与冲突域/广播域划分，以及 802.11 CSMA/CA。",
+    focusTip: "全库第二大章（212 题）！主攻 CRC 模 2 除法、停等/GBN/SR 滑动窗口（记住 Wₜ + Wᵣ ≤ 2ⁿ 与信道利用率）、CSMA/CD 争用期与最短帧长 64B、以太网交换机自学习与冲突域/广播域划分，以及 802.11 CSMA/CA。",
   },
   4: {
     phaseId: "phase-3",
@@ -53,7 +53,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 分值最大头",
     suggestedDays: 5.5,
     daySlot: "Day 9–14",
-    focusTip: "全库题量第一（183 题）！必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别，以及 NAT 与 ICMP。",
+    focusTip: "全库题量第一（226 题）！必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别，以及 NAT 与 ICMP。",
   },
   5: {
     phaseId: "phase-3",
@@ -61,7 +61,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 必考大题",
     suggestedDays: 3.5,
     daySlot: "Day 14–16",
-    focusTip: "传输层重镇（107 题）！吃透 UDP vs TCP 首部差异、TCP 三次握手/四次挥手（seq/ack 序号推演与 TIME_WAIT 2MSL）、滑动窗口流量控制，以及慢开始/拥塞避免/快重传/快恢复 cwnd 折线计算。",
+    focusTip: "传输层重镇（141 题）！吃透 UDP vs TCP 首部差异、TCP 三次握手/四次挥手（seq/ack 序号推演与 TIME_WAIT 2MSL）、滑动窗口流量控制，以及慢开始/拥塞避免/快重传/快恢复 cwnd 折线计算。",
   },
   6: {
     phaseId: "phase-4",
@@ -77,7 +77,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★ 补充必看",
     suggestedDays: 1,
     daySlot: "Day 20",
-    focusTip: "对应本地笔记第 7 章（24 道原创补充题）：区分被动/主动攻击、对称加密 vs 公钥加密（RSA 机密性与数字签名密钥方向相反！）、CA 数字证书与 IPSec AH/ESP 传输/隧道模式。",
+    focusTip: "对应本地笔记第 7 章（共 33 题，含 24 道原创补充与 9 道浙大计院题）：区分被动/主动攻击、对称加密 vs 公钥加密（RSA 机密性与数字签名密钥方向相反！）、CA 数字证书与 IPSec AH/ESP 传输/隧道模式。",
   },
 };
 
@@ -645,13 +645,17 @@ export function renderPlanPage(container, dataset) {
     ]);
     hero.appendChild(kpis);
 
+    const totalQuestions = dataset.questions.length;
+    const totalDisputed = dataset.questions.filter((q) => q.disputed).length;
+    const totalCorrected = dataset.questions.filter((q) => q.corrected).length;
+    const zjuCount = (dataset.zjuQuestions || []).length;
     const overallPct = summary.totalScorable ? Math.round((summary.totalCovered / summary.totalScorable) * 100) : 0;
     const masterPct = summary.totalScorable ? Math.round((summary.totalMastered / summary.totalScorable) * 100) : 0;
     const wrongPct = summary.totalScorable ? Math.round((summary.totalWrong / summary.totalScorable) * 100) : 0;
     const overallWrap = el("div", { class: "plan-overall-prog" }, [
       el("div", { class: "plan-overall-meta" }, [
         el("span", { text: `总进度：覆盖 ${overallPct}% · 掌握 ${masterPct}%` }),
-        el("span", { class: "sprint-meta-text", text: `630 可计分题（35 争议题不计入分母）` }),
+        el("span", { class: "sprint-meta-text", text: `全库 ${totalQuestions} 题 · ${summary.totalScorable} 可计分题（${totalDisputed} 争议题不计入分母）` }),
       ]),
       el("div", { class: "dual-bar is-tall" }, [
         el("i", { class: "bar-ok", style: `width:${masterPct}%` }),
@@ -692,7 +696,7 @@ export function renderPlanPage(container, dataset) {
       el("summary", { text: "通关与计分标准" }),
       el("p", {
         class: "plan-ch-tip",
-        text: "单章过关须同时满足：可计分题覆盖 ≥ 75%、整体掌握率 ≥ 75% 且已做单选正确率 ≥ 75%。全库 665 题中含 35 道争议题不计分，12 道已勘误题须按复核结论自评，第 7 章为 24 道原创补充题。",
+        text: `单章过关须同时满足：可计分题覆盖 ≥ 75%、整体掌握率 ≥ 75% 且已做单选正确率 ≥ 75%。全库 ${totalQuestions} 题（含第 7 章 24 道原创补充与浙大计院 ${zjuCount} 题），共 ${summary.totalScorable} 道可计分题，其中 ${totalDisputed} 道争议题不计分，${totalCorrected} 道已勘误题须按复核结论自评。`,
       }),
     ]);
     hero.appendChild(ruleFold);

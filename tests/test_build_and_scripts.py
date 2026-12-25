@@ -158,6 +158,14 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertEqual(review_by_id["zju-xht-q1-09"]["status"], "disputed")
         self.assertEqual(review_by_id["zju-xht-q2-05"]["status"], "disputed")
 
+    def test_en_overlay_integrity(self) -> None:
+        import validate_en_overlay  # noqa: E402
+
+        stats = validate_en_overlay.validate_en_overlay(ROOT)
+        self.assertEqual(stats["totalQuestions"], 879)
+        self.assertEqual(stats["overlayEntries"], 685)
+        self.assertEqual(stats["nativeEnglish"], 194)
+
 
 if __name__ == "__main__":
     unittest.main()

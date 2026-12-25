@@ -956,6 +956,8 @@ export function renderChapterPlayer(container, route, dataset) {
   let renderController = null;
   let cardCtrl = null;
 
+  const secTitle = sec ? (chapter.sections.find((s) => s.id === sec)?.title || dataset.sectionTitle(sec)) : "";
+
   function go(nextIdx) {
     if (nextIdx < 0 || nextIdx >= list.length) return;
     index = nextIdx;
@@ -980,9 +982,9 @@ export function renderChapterPlayer(container, route, dataset) {
         el("div", {}, [
           el("div", { class: "crumbs" }, [
             el("a", { href: chapterHash(chId), text: `← 第 ${chId} 章 · ${chapter.titleZh}` }),
-            sec ? el("span", { text: ` / ${dataset.sectionTitle(sec)}` }) : null,
+            sec ? el("span", { text: ` / ${secTitle}` }) : null,
           ].filter(Boolean)),
-          el("h1", { class: "practice-title", text: sec ? dataset.sectionTitle(sec) : `第 ${chId} 章连续练习` }),
+          el("h1", { class: "practice-title", text: sec ? secTitle : `第 ${chId} 章连续练习` }),
         ]),
         buildPracticeToggles(renderSignal),
       ]),
@@ -1177,7 +1179,8 @@ export function renderSingleQuestion(container, route, dataset) {
 
   const bank = q.isZjuBank ? dataset.zjuBankMap.get(q.bankId) : null;
   const chapter = dataset.chapterMap.get(q.noteChapter);
-  const siblings = bank ? bank.questions : (chapter ? chapter.questions : [q]);
+  const useChapterContext = route.params.from === "ch" || !bank;
+  const siblings = useChapterContext ? (chapter ? chapter.questions : [q]) : bank.questions;
   const idx = siblings.findIndex((item) => item.id === q.id);
   const controller = new AbortController();
   const { signal } = controller;
@@ -1186,20 +1189,25 @@ export function renderSingleQuestion(container, route, dataset) {
   setSelectionPopoverQuestion(q.id);
   setQuestionProgress((idx + 1) / Math.max(1, siblings.length));
 
+  const paramsForSibling = (item) => (useChapterContext && item?.isZjuBank ? { from: "ch" } : {});
   const goSibling = (nextIdx) => {
-    if (nextIdx >= 0 && nextIdx < siblings.length) navigate(questionHash(siblings[nextIdx].id));
+    if (nextIdx >= 0 && nextIdx < siblings.length) {
+      const target = siblings[nextIdx];
+      navigate(questionHash(target.id, paramsForSibling(target)));
+    }
   };
 
-  const backLink = bank
-    ? el("a", { href: zjuHash(bank.id), text: `← 浙大计院题库 · ${bank.shortTitle}` })
-    : el("a", { href: chapterHash(q.noteChapter), text: `← 第 ${q.noteChapter} 章 · ${q.chapterTitle}` });
+  const backLink = useChapterContext
+    ? el("a", { href: chapterHash(q.noteChapter), text: `← 第 ${q.noteChapter} 章 · ${q.chapterTitle}` })
+    : el("a", { href: zjuHash(bank.id), text: `← 浙大计院题库 · ${bank.shortTitle}` });
+  const crumbSection = useChapterContext ? (q.chapterSectionTitle || q.sectionTitle) : q.sectionTitle;
 
   const headCard = el("section", { class: "card practice-head-card" }, [
     el("div", { class: "practice-head-top" }, [
       el("div", {}, [
         el("div", { class: "crumbs" }, [
           backLink,
-          el("span", { text: ` / ${q.sectionTitle}` }),
+          el("span", { text: ` / ${crumbSection}` }),
         ]),
         el("h1", { class: "practice-title", text: `${q.sourceLabel} · ${q.primaryTopic || q.sectionTitle}` }),
       ]),
@@ -1234,11 +1242,12 @@ export function renderSingleQuestion(container, route, dataset) {
 
   showRightRail({
     chapterId: q.noteChapter,
-    chapterTitle: bank ? bank.title : `第 ${q.noteChapter} 章 · ${q.chapterTitle}`,
+    chapterTitle: useChapterContext ? `第 ${q.noteChapter} 章 · ${q.chapterTitle}` : bank.title,
     questions: siblings,
     currentId: q.id,
     currentQuestion: q,
     dataset,
+    questionParamsFor: paramsForSibling,
   });
 
   bindPracticeKeys(signal, {

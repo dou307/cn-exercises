@@ -178,7 +178,7 @@ async function run() {
     await page.waitForSelector(".home-hero");
     await page.waitForFunction(() => document.querySelector("#notesStatusBtn")?.classList.contains("is-online"), { timeout: 6000 });
     const homeText = await page.locator("main").innerText();
-    assert(homeText.includes("665") && homeText.includes("计算机网络练习站"), "首页缺少核心标题或 665 题数");
+    assert(homeText.includes("879") && homeText.includes("计算机网络练习站"), "首页缺少核心标题或 879 题数");
     assert.equal(await page.locator(".chapter-card").count(), 7, "首页应展示全部 7 章卡片");
     await checkNoOverflow(page, "home-light-1440");
     await page.screenshot({ path: path.join(SHOT_DIR, "01-home-light-1440.png"), fullPage: false });

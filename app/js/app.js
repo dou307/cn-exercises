@@ -315,11 +315,12 @@ function getBankProgress(bank) {
 
 /* ---------- 通用题目列表项渲染 ---------- */
 
-function buildQuestionRow(q, { terms = [], showChapter = false, showNotes = false, signal } = {}) {
+function buildQuestionRow(q, { terms = [], showChapter = false, showNotes = false, fromChapter = false, signal } = {}) {
   const st = store.getStatus(q);
   const starred = store.isStarred(q.id);
   const li = el("li");
-  const row = el("a", { href: questionHash(q.id), class: "qitem" });
+  const rowHref = fromChapter && q.isZjuBank ? questionHash(q.id, { from: "ch" }) : questionHash(q.id);
+  const row = el("a", { href: rowHref, class: "qitem" });
   row.appendChild(statusSymNode(st));
   row.appendChild(
     el("span", {
@@ -422,7 +423,10 @@ function renderHome(container, dataset) {
         el("span", { class: "badge", text: `距考试 ${summary.countdown.daysToExam} 天` }),
       ]),
       el("h1", { text: "计算机网络练习站" }),
-      el("p", { class: "sub", text: `7 章 · 665 题逐题审核 · 双向直连本地 Obsidian 笔记` }),
+      el("p", {
+        class: "sub",
+        text: `7 章 · ${dataset.questions.length} 题（含浙大计院 ${dataset.zjuQuestions.length} 题）· 双向直连本地 Obsidian 笔记`,
+      }),
       el("div", { class: "actions home-actions" }, heroBtns),
     ]);
 
@@ -549,8 +553,9 @@ function renderHome(container, dataset) {
       partsWrap.appendChild(bandEl);
     }
 
-    // 浙大计院核心题库专区快捷卡（独立于 408 七章分母）
+    // 浙大计院核心题库专区快捷卡（已按章节并入上方 1–7 章，此处保留独立分类入口，底层同题唯一共享作答状态）
     const zjuAll = dataset.zjuQuestions || [];
+    const totalDisputed = dataset.questions.filter((q) => q.disputed).length;
     let zjuBanner = null;
     if (zjuAll.length) {
       const zjuProg = getBankProgress({ questions: zjuAll });
@@ -566,7 +571,7 @@ function renderHome(container, dataset) {
           el("p", {
             class: "sub",
             style: "margin-bottom:0",
-            text: `独立计分不扰 408 进度 · ${zjuAuto} 道自动判分英文单选 + 抓包/计算大题 · 全题联动 Obsidian 笔记与 AI 助教`,
+            text: `已按章节并入上方 1–7 章，此处保留独立分类入口 · 同题唯一作答状态实时同步 · 含 ${zjuAuto} 道自动判分单选`,
           }),
         ]),
         el("div", { class: "actions zju-home-actions" }, [
@@ -582,7 +587,7 @@ function renderHome(container, dataset) {
       el("div", { class: "records-bar-info" }, [
         el("span", {
           class: "sprint-meta-text",
-          text: `408 七章已记录 ${summary.totalCovered}/${summary.totalScorable} 题（含第 7 章 24 道原创补充，35 道争议题不计分） · 同步：${store.getSyncStatus()}`,
+          text: `全站 7 章已记录 ${summary.totalCovered}/${summary.totalScorable} 题（含第 7 章 24 道补充与浙大计院 ${zjuAll.length} 题，${totalDisputed} 道争议题不计分） · 同步：${store.getSyncStatus()}`,
         }),
       ]),
       el("div", { class: "actions", style: "margin-top:0" }, [
@@ -811,7 +816,9 @@ function renderChapter(container, route, dataset) {
     if (groupMode === "section") {
       const bySec = new Map();
       for (const q of matched) {
-        if (!bySec.has(q.sourceSection)) bySec.set(q.sourceSection, { title: q.sectionTitle, items: [] });
+        if (!bySec.has(q.sourceSection)) {
+          bySec.set(q.sourceSection, { title: q.chapterSectionTitle || q.sectionTitle, items: [] });
+        }
         bySec.get(q.sourceSection).items.push(q);
       }
       for (const [secId, grp] of bySec) {
@@ -837,7 +844,7 @@ function renderChapter(container, route, dataset) {
         );
         const body = el("div", { class: "section-fold-body" });
         const ul = el("ul", { class: "qlist" });
-        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
+        grp.items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, fromChapter: true, signal: listSignal })));
         body.append(
           ul,
           el("div", { class: "actions", style: "margin-top:8px" }, [
@@ -877,7 +884,7 @@ function renderChapter(container, route, dataset) {
           ])
         );
         const ul = el("ul", { class: "qlist" });
-        items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, signal: listSignal })));
+        items.forEach((q) => ul.appendChild(buildQuestionRow(q, { terms, fromChapter: true, signal: listSignal })));
         secCard.appendChild(ul);
         listsWrap.appendChild(secCard);
       }

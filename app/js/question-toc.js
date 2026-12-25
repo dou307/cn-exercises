@@ -106,6 +106,8 @@ export function showRightRail({
   dataset,
   blind = false,
   onSelectQuestion,
+  questionParams = {},
+  questionParamsFor = null,
 }) {
   const host = document.getElementById("questionToc");
   if (!host) return;
@@ -236,10 +238,12 @@ export function showRightRail({
     }
 
     const groups = new Map();
+    const hasMixed = filtered.some((q) => !q.isZjuBank) && filtered.some((q) => q.isZjuBank);
     for (const q of filtered) {
       const secKey = q.sourceSection || String(q.noteChapter);
       if (!groups.has(secKey)) {
-        groups.set(secKey, { title: q.sectionTitle || secKey, items: [] });
+        const title = hasMixed ? (q.chapterSectionTitle || q.sectionTitle || secKey) : (q.sectionTitle || secKey);
+        groups.set(secKey, { title, items: [] });
       }
       groups.get(secKey).items.push(q);
     }
@@ -269,8 +273,9 @@ export function showRightRail({
           .replace(/^HW/, "")
           .replace(/^LKJ作业/, "")
           .replace(/^抓包题\((\d+)\)$/, "抓$1");
+        const itemParams = typeof questionParamsFor === "function" ? questionParamsFor(q) : questionParams;
         const a = el("a", {
-          href: questionHash(q.id),
+          href: questionHash(q.id, itemParams),
           class: `question-toc-link${starred ? " is-fav" : ""}`,
           "data-status": st,
           "aria-current": q.id === currentId ? "page" : false,

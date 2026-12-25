@@ -241,7 +241,11 @@ function zjuBankCard(dataset) {
   if (!banks.length) return null;
   const card = element("section", "card");
   const list = element("div", "stat-chapters");
-  card.append(element("h2", "", "浙大计院题库进度"), list);
+  card.append(
+    element("h2", "", "浙大计院题库进度"),
+    element("p", "sub", "以下题目已按章节并入上方 1–7 章，此处按原卷/作业分类汇总，与分章进度共享同一作答记录。"),
+    list
+  );
   for (const bank of banks) {
     const scorable = bank.questions.filter(q => !q.disputed);
     let mastered = 0, wrong = 0;
