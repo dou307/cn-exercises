@@ -1047,16 +1047,6 @@
         "<li>D. It forwards the data through a randomly selected port.</li>"
       ]
     },
-    "cn-2-049": {
-      "sourceHash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
-      "stemHtml": "<p>Which statement about repeaters and hubs is INCORRECT?</p>",
-      "optionsHtml": [
-        "<li>A. Both operate at the Physical Layer of the OSI reference model.</li>",
-        "<li>B. Both can amplify and reshape signals.</li>",
-        "<li>C. There is no limit to the number of network segments that can be interconnected using repeaters or hubs.</li>",
-        "<li>D. A repeater typically has only 2 ports, whereas a hub typically has 4 or more.</li>"
-      ]
-    },
     "cn-2-050": {
       "sourceHash": "ecf7eab44bd9da45fea51f123009eda5166673cc672f80fcb5d7ce2b1968f570",
       "stemHtml": "<p>As shown below, hosts A and B are each connected to switch S by a 10Mb/s link.</p><img alt=\"Figure for Comprehensive Question 1 - Hosts A and B connected through switch S\" loading=\"lazy\" src=\"../vendor/kaoyan-408-networks/assets/ch2/quiz-comp-1.webp\"/><p>Each link has a propagation delay of 20μs. S is a store-and-forward device that starts forwarding a packet 35μs after receiving it in full. Calculate the total time required to send 10000 bits from A to B in each of the following cases.</p><p>(1) The data is sent as a single packet.</p><p>(2) The data is sent as two packets of 5000 bits each, one immediately after the other.</p>",
@@ -1980,16 +1970,6 @@
         "<li>B. 2ms</li>",
         "<li>C. 1μs</li>",
         "<li>D. 1ms</li>"
-      ]
-    },
-    "cn-3-096": {
-      "sourceHash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
-      "stemHtml": "<p>Under IEEE 802.3, what is the maximum length of a coaxial cable segment without a repeater?</p>",
-      "optionsHtml": [
-        "<li>A. 500m</li>",
-        "<li>B. 200m</li>",
-        "<li>C. 100m</li>",
-        "<li>D. 50m</li>"
       ]
     },
     "cn-3-097": {
@@ -3712,16 +3692,6 @@
         "<li>D. IPv6 uses a header checksum to ensure correct transmission.</li>"
       ]
     },
-    "cn-4-117": {
-      "sourceHash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
-      "stemHtml": "<p>What does a router do if an IPv6 datagram it receives is too large to forward onto the outgoing link?</p>",
-      "optionsHtml": [
-        "<li>A. It discards the datagram.</li>",
-        "<li>B. It temporarily buffers the datagram.</li>",
-        "<li>C. It fragments the datagram.</li>",
-        "<li>D. It forwards the datagram onto a link that can accommodate it.</li>"
-      ]
-    },
     "cn-4-118": {
       "sourceHash": "a0cb815451ef7a87a8a16a2c895d8a18a874c2ecd6a7418f5d05adece6cecc96",
       "stemHtml": "<p>Which statements about IPv4 and IPv6 are correct?</p><p class=\"choices-note\">I. The ratio of the size of the IPv6 address space to that of the IPv4 address space is 96.<br/>II. Both the IPv4 header and the IPv6 base header have variable lengths.<br/>III. The transition from IPv4 to IPv6 can use dual stack and tunneling.<br/>IV. The Hop Limit field in the IPv6 header is equivalent to the TTL field in the IPv4 header.</p>",
@@ -4002,26 +3972,6 @@
         "<li>D. 9, 20, 28, 20</li>"
       ]
     },
-    "cn-4-146": {
-      "sourceHash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
-      "stemHtml": "<p>Which statement about multicast is incorrect?</p>",
-      "optionsHtml": [
-        "<li>A. In unicast routing, a router can forward a received packet through only one interface.</li>",
-        "<li>B. In multicast routing, a router can forward a received packet through multiple interfaces.</li>",
-        "<li>C. Emulating a single multicast transmission with multiple unicast transmissions requires more bandwidth.</li>",
-        "<li>D. Emulating a single multicast transmission with multiple unicast transmissions results in essentially the same delay as multicast.</li>"
-      ]
-    },
-    "cn-4-147": {
-      "sourceHash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
-      "stemHtml": "<p>How are routing loops avoided in multicast routing?</p>",
-      "optionsHtml": [
-        "<li>A. By using split horizon</li>",
-        "<li>B. By constructing a multicast forwarding tree</li>",
-        "<li>C. By using IGMP</li>",
-        "<li>D. By using the Time to Live (TTL) field</li>"
-      ]
-    },
     "cn-4-148": {
       "sourceHash": "e73ea91f613e5dbcbba0ff19aca631f109c6eb129aae57e9052191314bc09f91",
       "stemHtml": "<p>To which Ethernet multicast MAC address should the multicast IP address 224.215.145.230 be mapped?</p>",
@@ -4040,36 +3990,6 @@
         "<li>B. 192.168.1.100</li>",
         "<li>C. 228.1.1.100</li>",
         "<li>D. 0.0.0.0</li>"
-      ]
-    },
-    "cn-4-150": {
-      "sourceHash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
-      "stemHtml": "<p>Which statement about the operation of Mobile IP is incorrect?</p>",
-      "optionsHtml": [
-        "<li>A. Mobile IP operation can be divided into 4 stages, namely agent discovery, registration, packet routing, and deregistration.</li>",
-        "<li>B. When a node communicates using Mobile IP, a tunnel must be established between the home agent and the foreign agent.</li>",
-        "<li>C. After arriving on a new network, a mobile node uses registration to inform the foreign agent of its new reachability information.</li>",
-        "<li>D. Packet routing in Mobile IP can be classified as unicast, broadcast, or multicast.</li>"
-      ]
-    },
-    "cn-4-151": {
-      "sourceHash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
-      "stemHtml": "<p>Mobile IP assigns a mobile host two IP addresses, a home address and a care-of address. How do these addresses behave as the host moves?</p>",
-      "optionsHtml": [
-        "<li>A. Both addresses remain fixed.</li>",
-        "<li>B. Both addresses change dynamically as the host moves.</li>",
-        "<li>C. The home address remains fixed, and the care-of address changes dynamically.</li>",
-        "<li>D. The home address changes dynamically, and the care-of address remains fixed.</li>"
-      ]
-    },
-    "cn-4-152": {
-      "sourceHash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
-      "stemHtml": "<p>A host with IP address 160.80.40.20/16 moves to a network outside the 160.80/16 subnet. Can it send and receive datagrams directly through a router on the visited network?</p>",
-      "optionsHtml": [
-        "<li>A. It can receive and send datagrams directly without any disruption.</li>",
-        "<li>B. It can neither receive nor send datagrams directly.</li>",
-        "<li>C. It cannot send datagrams directly, but it can receive them directly.</li>",
-        "<li>D. It can send datagrams directly, but it cannot receive them directly.</li>"
       ]
     },
     "cn-4-153": {
@@ -4958,16 +4878,6 @@
         "<li>B. The congestion window increases exponentially during slow start.</li>",
         "<li>C. When a timeout occurs, the new threshold value, which separates slow start from congestion avoidance, equals half of the old threshold value.</li>",
         "<li>D. The congestion window increases linearly during congestion avoidance.</li>"
-      ]
-    },
-    "cn-5-064": {
-      "sourceHash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
-      "stemHtml": "<p>In a TCP connection, MSS is 1KB and 3 duplicate ACK segments are received when the congestion window is 34KB. If segment transmission is successful during the next 4RTT, what is the congestion-window size after all these segments have been acknowledged?</p>",
-      "optionsHtml": [
-        "<li>A. 8KB</li>",
-        "<li>B. 16KB</li>",
-        "<li>C. 20KB</li>",
-        "<li>D. 21KB</li>"
       ]
     },
     "cn-5-065": {
@@ -6427,6 +6337,26 @@
         "<li>C. 0, 4</li>",
         "<li>D. 1, 4</li>"
       ]
+    },
+    "zju-past-2526-09": {
+      "stemHtml": "<p>A problem gives seven hexadecimal IPv4/TCP headers captured at Host A and Host B. Determine the destination-address count, TTL, source and destination IP addresses, ports, the NAT-induced address change, and the fragments of datagram 6 for MTU=1200.</p>",
+      "optionsHtml": [],
+      "sourceHash": "72d5ff713dd9a9b3b54d039a261abbf43b416ca45d285b2941973025239b1f19"
+    },
+    "zju-past-2324-05": {
+      "stemHtml": "<p>The 2023-24 recall-paper large problem asks for CSMA/CD collision-detection times and effective throughput using a 10-Mbps link, a 2-km distance, propagation speed 2x10^8 m/s, a 1518-byte data frame, and a 64-byte acknowledgement frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-a.png\" alt=\"past-2324-csma-a\" loading=\"lazy\"></figure>",
+      "optionsHtml": [],
+      "sourceHash": "547e57298ae9185d6e866cacb2101b311f3f1559f4d6f525b2f33d70595e5e9c"
+    },
+    "zju-extra-zy-03": {
+      "stemHtml": "<p>A classroom screenshot compares 4B/5B and Manchester encoding. For an effective data rate of 100 Mbps, what encoded bit rate or baud rate is required for each scheme?</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/extra-hjs-phy.png\" alt=\"extra-hjs-phy\" loading=\"lazy\"></figure>",
+      "optionsHtml": [],
+      "sourceHash": "2ba4660b7854a82282eb7b3d8aaa3b07f422b05957bc6453ddb9261eefd3e87b"
+    },
+    "zju-past-2425-36": {
+      "sourceHash": "f6345d486e3beba511ac6332b56152acd2b6ffa2c742540d2730478613ad4bf3",
+      "stemHtml": "<p>The 24-25 final-exam recall large problem provides configuration logs for multilayer switches, OSPF, and several routers. Use the configuration to fill in Client 1, Server 1, a static route, TTL, and the source and destination MAC addresses of the returning HTTP frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2425-gns3.png\" alt=\"past-2425-gns3\" loading=\"lazy\"></figure>",
+      "optionsHtml": []
     }
   }
 }

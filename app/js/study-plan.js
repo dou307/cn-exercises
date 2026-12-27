@@ -53,7 +53,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 分值最大头",
     suggestedDays: 5.5,
     daySlot: "Day 9–14",
-    focusTip: "全库题量第一（226 题）！必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别，以及 NAT 与 ICMP。",
+    focusTip: "全库题量第一！必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别、NAT、ICMP 与 SDN 广义转发。",
   },
   5: {
     phaseId: "phase-3",

@@ -636,12 +636,6 @@
     "sourceOrdinal": 48
   },
   {
-    "id": "cn-2-049",
-    "hash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
-    "sourcePath": "ch2/quiz.html",
-    "sourceOrdinal": 49
-  },
-  {
     "id": "cn-2-050",
     "hash": "ecf7eab44bd9da45fea51f123009eda5166673cc672f80fcb5d7ce2b1968f570",
     "sourcePath": "ch2/quiz.html",
@@ -1222,12 +1216,6 @@
     "hash": "6d6f0890675a6dde3f8938fe62830e47bf7c92e5a322470d024b47fcedf9607a",
     "sourcePath": "ch3/quiz.html",
     "sourceOrdinal": 95
-  },
-  {
-    "id": "cn-3-096",
-    "hash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
-    "sourcePath": "ch3/quiz.html",
-    "sourceOrdinal": 96
   },
   {
     "id": "cn-3-097",
@@ -2334,12 +2322,6 @@
     "sourceOrdinal": 116
   },
   {
-    "id": "cn-4-117",
-    "hash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 117
-  },
-  {
     "id": "cn-4-118",
     "hash": "a0cb815451ef7a87a8a16a2c895d8a18a874c2ecd6a7418f5d05adece6cecc96",
     "sourcePath": "ch4/quiz.html",
@@ -2508,18 +2490,6 @@
     "sourceOrdinal": 145
   },
   {
-    "id": "cn-4-146",
-    "hash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 146
-  },
-  {
-    "id": "cn-4-147",
-    "hash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 147
-  },
-  {
     "id": "cn-4-148",
     "hash": "e73ea91f613e5dbcbba0ff19aca631f109c6eb129aae57e9052191314bc09f91",
     "sourcePath": "ch4/quiz.html",
@@ -2530,24 +2500,6 @@
     "hash": "e765b34b0e1d29c9624978dad33f0d1197524b889b5e9ab3117788d73e616d6c",
     "sourcePath": "ch4/quiz.html",
     "sourceOrdinal": 149
-  },
-  {
-    "id": "cn-4-150",
-    "hash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 150
-  },
-  {
-    "id": "cn-4-151",
-    "hash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 151
-  },
-  {
-    "id": "cn-4-152",
-    "hash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
-    "sourcePath": "ch4/quiz.html",
-    "sourceOrdinal": 152
   },
   {
     "id": "cn-4-153",
@@ -3112,12 +3064,6 @@
     "hash": "b829d0f0ac2623c783433655263153d6dbd891f7d9bc19a8cedfd9825d631624",
     "sourcePath": "ch5/quiz.html",
     "sourceOrdinal": 63
-  },
-  {
-    "id": "cn-5-064",
-    "hash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
-    "sourcePath": "ch5/quiz.html",
-    "sourceOrdinal": 64
   },
   {
     "id": "cn-5-065",

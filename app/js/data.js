@@ -89,8 +89,9 @@ export async function loadDataset() {
       "../data/ch7-bundle.json",
       "../data/zju-bundle.json",
       "../data/en-overlay.json",
+      "../data/zju-exam-tips.json",
     ];
-    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement, zjuBundle, enOverlay] = await Promise.all(
+    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement, zjuBundle, enOverlay, examTips] = await Promise.all(
       paths.map((p) =>
         fetch(p).then((r) => {
           if (!r.ok) throw new Error(`加载失败：${p}`);
@@ -105,6 +106,7 @@ export async function loadDataset() {
     const rawZjuBanks = zjuBundle.banks || [];
     const bankOrder = new Map(rawZjuBanks.map((b, i) => [b.id, i]));
     const enEntries = enOverlay && typeof enOverlay.entries === "object" ? enOverlay.entries : {};
+    const examTipEntries = examTips && typeof examTips.entries === "object" ? examTips.entries : {};
 
     const noteByChapter = new Map(rawNotes.map((n) => [Number(n.chapter), n]));
     const reviewById = new Map(allReviews.map((r) => [r.questionId, r]));
@@ -154,6 +156,7 @@ export async function loadDataset() {
         stemHtml: effectiveStemHtml,
         optionsHtml: effectiveOptionsHtml,
         review: validReview,
+        examTip: typeof examTipEntries[raw.id] === "string" ? examTipEntries[raw.id] : "",
         reviewStatus,
         effectiveScoring,
         disputed,

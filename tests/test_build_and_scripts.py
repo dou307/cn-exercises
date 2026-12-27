@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,14 +28,15 @@ class BuildAndScriptsTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             out = Path(td)
-            escaped_json = json.dumps({"notePath": r"D:\desk\Obsidian\1大三秋冬\CN"}, ensure_ascii=False)
+            sample_path = "\\".join(["X:", "Users", "sample", "Notes", "CN"])
+            escaped_json = json.dumps({"notePath": sample_path}, ensure_ascii=False)
             (out / "meta.json").write_text(escaped_json, encoding="utf-8")
             with self.assertRaises(SystemExit) as ctx:
                 build_pages.verify_dist_privacy(out)
             msg = str(ctx.exception)
             self.assertIn("meta.json:1", msg)
             self.assertIn("Windows 绝对路径", msg)
-            self.assertNotIn("Obsidian", msg)
+            self.assertNotIn("sample", msg)
 
         with tempfile.TemporaryDirectory() as td:
             out = Path(td)
@@ -124,12 +126,15 @@ class BuildAndScriptsTest(unittest.TestCase):
         reviews = bundle["reviews"]
         mappings = bundle["mappings"]
         banks = bundle["banks"]
-        self.assertEqual(len(banks), 4)
-        self.assertEqual(len(questions), 214)
+        self.assertEqual(
+            [bank["id"] for bank in banks],
+            ["lkj100", "xht-quiz", "xht-hw", "lkj-hw", "hjs-hw", "zju-past", "zju-extra"],
+        )
+        self.assertEqual(len(questions), 339)
         self.assertEqual(len(reviews), len(questions))
         self.assertEqual(len(mappings), len(questions))
         ids = {q["id"] for q in questions}
-        self.assertEqual(len(ids), 214)
+        self.assertEqual(len(ids), 339)
         # Ensure zero overlap with 408 / ch7 IDs
         core_ids = {q["id"] for q in json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))}
         ch7_ids = {q["id"] for q in json.loads((ROOT / "data" / "ch7-bundle.json").read_text(encoding="utf-8"))["questions"]}
@@ -157,14 +162,103 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertNotIn("符合 IEEE 802.3 约定", q2_1["answerHtml"])
         self.assertEqual(review_by_id["zju-xht-q1-09"]["status"], "disputed")
         self.assertEqual(review_by_id["zju-xht-q2-05"]["status"], "disputed")
+        self.assertEqual(sum(q["bankId"] == "hjs-hw" for q in questions), 51)
+        self.assertEqual(sum(q["bankId"] == "zju-past" for q in questions), 57)
+        self.assertEqual(sum(q["bankId"] == "zju-extra" for q in questions), 17)
+        self.assertEqual(
+            Counter(q["noteChapter"] for q in questions),
+            Counter({1: 31, 2: 45, 3: 85, 4: 74, 5: 51, 6: 38, 7: 15}),
+        )
+        for qid in (
+            "zju-hjs-hw2-04",
+            "zju-hjs-hw2-05",
+            "zju-hjs-hw5-03",
+            "zju-hjs-hw6-06",
+            "zju-past-2425-27",
+            "zju-past-2526-09",
+            "zju-extra-zy-01",
+            "zju-past-2425-31",
+            "zju-past-2425-35",
+        ):
+            self.assertIn(qid, ids)
+        self.assertEqual(next(q for q in questions if q["id"] == "zju-hjs-hw6-06")["answer"], None)
+        self.assertIn("8.704 kbps", next(q for q in questions if q["id"] == "zju-hjs-hw6-06")["answerHtml"])
+        self.assertEqual(next(q for q in questions if q["id"] == "zju-past-2425-27")["answer"], "A")
+        self.assertEqual(next(q for q in questions if q["id"] == "zju-past-2425-31")["optionsHtml"], ["<li>A. True</li>", "<li>B. False</li>"])
+        self.assertEqual(next(q for q in questions if q["id"] == "zju-past-2425-31")["answer"], "B")
+        self.assertEqual(next(q for q in questions if q["id"] == "zju-past-2425-03")["answer"], "C")
 
     def test_en_overlay_integrity(self) -> None:
         import validate_en_overlay  # noqa: E402
 
         stats = validate_en_overlay.validate_en_overlay(ROOT)
-        self.assertEqual(stats["totalQuestions"], 879)
-        self.assertEqual(stats["overlayEntries"], 685)
-        self.assertEqual(stats["nativeEnglish"], 194)
+        self.assertEqual(stats["totalQuestions"], 995)
+        self.assertEqual(stats["overlayEntries"], 680)
+        self.assertEqual(stats["nativeEnglish"], 315)
+
+    def test_archive_live_reconciliation_and_note_anchors(self) -> None:
+        archive = json.loads(
+            (ROOT / "archive" / "excluded-out-of-scope" / "excluded-questions.json").read_text(encoding="utf-8")
+        )
+        live = json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(live) + len(archive["items"]), 641)
+        archived_ids = {item["id"] for item in archive["items"]}
+        self.assertTrue(archived_ids.isdisjoint({q["id"] for q in live}))
+        notes = json.loads((ROOT / "data" / "notes.json").read_text(encoding="utf-8"))
+        self.assertTrue(all("path" not in note for note in notes))
+        headings = {note["chapter"]: {h.lstrip("# ").strip() for h in note["headings"]} for note in notes}
+        mappings = json.loads((ROOT / "data" / "mappings.json").read_text(encoding="utf-8"))
+        reviews = json.loads((ROOT / "data" / "reviews" / "all.json").read_text(encoding="utf-8"))
+        for row in mappings:
+            self.assertIn(row["primaryTopic"], headings[row["primaryNoteChapter"]])
+        for row in reviews:
+            self.assertIn(row["noteHeading"], headings[row["noteChapter"]])
+
+    def test_sdn_and_exam_tip_data(self) -> None:
+        source = json.loads((ROOT / "data" / "zju-bank-source.json").read_text(encoding="utf-8"))
+        live = json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))
+        sdn = [item for item in source["items"] if item["section"] == "extra-sdn"]
+        self.assertEqual(len(sdn), 10)
+        self.assertEqual(sum(bool(item["options"]) for item in sdn), 8)
+        self.assertEqual(sum(not item["options"] for item in sdn), 2)
+        self.assertTrue(all(item["noteChapter"] == 4 and item["primaryTopic"] == "软件定义网络" for item in sdn))
+        tips = json.loads((ROOT / "data" / "zju-exam-tips.json").read_text(encoding="utf-8"))
+        all_ids = (
+            {q["id"] for q in live}
+            | {q["id"] for q in json.loads((ROOT / "data" / "ch7-bundle.json").read_text(encoding="utf-8"))["questions"]}
+            | {q["id"] for q in json.loads((ROOT / "data" / "zju-bundle.json").read_text(encoding="utf-8"))["questions"]}
+        )
+        self.assertTrue(set(tips["entries"]) <= all_ids)
+        self.assertEqual(len(tips["entries"]), 35)
+
+    def test_restore_excluded_single_and_all_round_trip_in_temp_copy(self) -> None:
+        archive = json.loads(
+            (ROOT / "archive" / "excluded-out-of-scope" / "excluded-questions.json").read_text(encoding="utf-8")
+        )
+        live = json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            copy_root = Path(td) / "repo"
+            for folder in ("app", "data", "scripts", "vendor", "archive"):
+                shutil.copytree(ROOT / folder, copy_root / folder)
+            restore_script = copy_root / "scripts" / "restore_excluded.py"
+            proc = subprocess.run(
+                [sys.executable, str(restore_script), "--id", "cn-4-150"],
+                cwd=copy_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            restored = json.loads((copy_root / "data" / "questions.json").read_text(encoding="utf-8"))
+            self.assertIn("cn-4-150", {q["id"] for q in restored})
+            proc = subprocess.run(
+                [sys.executable, str(restore_script), "--all"],
+                cwd=copy_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            restored_all = json.loads((copy_root / "data" / "questions.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(restored_all), 641)
+            self.assertEqual(
+                {q["id"] for q in restored_all},
+                {q["id"] for q in live} | {item["id"] for item in archive["items"]},
+            )
 
 
 if __name__ == "__main__":

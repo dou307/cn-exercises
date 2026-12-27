@@ -107,6 +107,11 @@ function questionBody(q, selected, onPick) {
       if (review.conclusion) box.append(node("p", "", review.conclusion));
       explain.append(box);
     }
+    if (q.examTip) {
+      const tip = node("div", "exam-tip");
+      tip.append(node("h4", "", "浙大 26–27 口径提醒"), node("p", "", q.examTip));
+      explain.append(tip);
+    }
     wrap.append(explain);
   }
   renderMath(wrap);
@@ -247,7 +252,7 @@ export function renderExam(container, route, dataset) {
     const singleCh = () => selection().ids[0] || chParam || defaults[0];
     for (const [key, title, desc] of [
       ["mock40", "40 题 408 全真仿真", "全 7 章 · 60 分钟"],
-      ["zju40", "40 题浙大计院英文仿真", `LKJ 百题 / 许海涛 / 抓包（${eligibleZju.length} 题池）· 60 分钟`],
+      ["zju40", "40 题浙大计院英文仿真", `核心题库 / 韩劲松 / 历年真题 / 智云补充（${eligibleZju.length} 题池）· 60 分钟`],
       ["daily", "20 题日常速测", `${learned.length ? "已学章节" : "全 7 章"} · 30 分钟`],
       ["chapter", "15 题单章过关小测", ""],
       ["wrong", "错题巩固抽测", "全站优先错题与收藏 · 20 题 · 不限时"],

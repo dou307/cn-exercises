@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "source": "vendor/kaoyan-408-networks",
+  "items": [
+    {
+      "id": "cn-2-049",
+      "sourceBundle": "core",
+      "sourceChapter": 2,
+      "noteChapter": 2,
+      "exclusionCategory": "trivial-408-or-legacy",
+      "reason": "10BASE5/5-4-3 中继器级联历史细节，属于考纲明确跳过的早期以太网琐碎知识。",
+      "question": {
+        "id": "cn-2-049",
+        "sourceChapter": 2,
+        "sourceSection": "2.3",
+        "sourceHeading": "选择题 · 2.3 物理层设备（第 41～49 题）",
+        "sourceLabel": "第 49 题",
+        "sourceType": "单选",
+        "sourcePath": "ch2/quiz.html",
+        "sourceOrdinal": 49,
+        "hash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
+        "stemHtml": "<p>下列关于中继器和集线器的说法中，不正确的是（　）</p>",
+        "optionsHtml": [
+          "<li>A. 二者都工作在 OSI 参考模型的物理层</li>",
+          "<li>B. 二者都可以对信号进行放大和整形</li>",
+          "<li>C. 通过中继器或集线器互连的网段数量不受限制</li>",
+          "<li>D. 中继器通常只有 2 个端口，而集线器通常有 4 个或更多端口</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：C</p>\n<p><strong>解析：</strong>中继器和集线器均工作在物理层，集线器本质上是一个多端口中继器，它们都能对信号进行放大和整形（再生 = 放大 + 整形）。因为中继器不仅传送有用信号，还传送噪声和冲突信号，所以互相串联的个数只能在规定的范围内进行，否则网络将不可用（如 10Base-5 以太网中的\"5-4-3 规则\"），C 错误。中继器通常只有 2 个端口（一进一出），集线器通常有 4 个或更多端口，D 正确。</p>\n</div>",
+        "answer": "C",
+        "grading": "auto",
+        "noteChapter": 2
+      },
+      "review": {
+        "questionId": "cn-2-049",
+        "sourceContentHash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
+        "sourcePath": "ch2/quiz.html",
+        "sourceOrdinal": 49,
+        "sourceAnswer": "C",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 2,
+        "noteHeading": "物理层",
+        "noteSha256": "ad1bcb61b9a8158b533c58c1e96f99fe7cb5815a4c1f4344c1601fe380c49e0e",
+        "conclusion": "共享以太网级联受传播时延与规范限制，C错误；中继器的两个端口是双向的，并非固定一进一出。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-2-049",
+        "sourceContentHash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
+        "primaryNoteChapter": 2,
+        "primaryTopic": "物理层",
+        "topicCandidates": [
+          "物理层"
+        ],
+        "status": "reviewed",
+        "noteSha256": "ad1bcb61b9a8158b533c58c1e96f99fe7cb5815a4c1f4344c1601fe380c49e0e"
+      },
+      "registry": {
+        "id": "cn-2-049",
+        "hash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
+        "sourcePath": "ch2/quiz.html",
+        "sourceOrdinal": 49
+      },
+      "enOverlay": {
+        "sourceHash": "b6c811d7c6393c1cc338c54faf5277d33d27c0010d0fb89c5332af60e6c75fac",
+        "stemHtml": "<p>Which statement about repeaters and hubs is INCORRECT?</p>",
+        "optionsHtml": [
+          "<li>A. Both operate at the Physical Layer of the OSI reference model.</li>",
+          "<li>B. Both can amplify and reshape signals.</li>",
+          "<li>C. There is no limit to the number of network segments that can be interconnected using repeaters or hubs.</li>",
+          "<li>D. A repeater typically has only 2 ports, whereas a hub typically has 4 or more.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-3-096",
+      "sourceBundle": "core",
+      "sourceChapter": 3,
+      "noteChapter": 3,
+      "exclusionCategory": "trivial-408-or-legacy",
+      "reason": "10BASE5/10BASE2 同轴电缆最大段长历史细节，属于考纲明确跳过的早期介质标准细节。",
+      "question": {
+        "id": "cn-3-096",
+        "sourceChapter": 3,
+        "sourceSection": "3.6",
+        "sourceHeading": "选择题 · 3.6 局域网（第 67～115 题）",
+        "sourceLabel": "第 87 题",
+        "sourceType": "单选",
+        "sourcePath": "ch3/quiz.html",
+        "sourceOrdinal": 96,
+        "hash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
+        "stemHtml": "<p>IEEE 802.3 标准规定，若采用同轴电缆作为传输介质，在无中继的情况下，传输介质的最大长度不能超过（　）</p>",
+        "optionsHtml": [
+          "<li>A. 500m</li>",
+          "<li>B. 200m</li>",
+          "<li>C. 100m</li>",
+          "<li>D. 50m</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：A</p>\n<p><strong>解析：</strong>IEEE 802.3 的 10Base5 标准采用粗同轴电缆，在无中继的情况下，每段电缆的最大长度为 500m；10Base2 采用细同轴电缆，每段最大长度为 200m（实际 185m）。本题按 IEEE 802.3 标准规定选 500m。</p>\n</div>",
+        "answer": "A",
+        "grading": "auto",
+        "noteChapter": 3
+      },
+      "review": {
+        "questionId": "cn-3-096",
+        "sourceContentHash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
+        "sourcePath": "ch3/quiz.html",
+        "sourceOrdinal": 96,
+        "sourceAnswer": "A",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 3,
+        "noteHeading": "共享式以太网",
+        "noteSha256": "09a50fb2e1ffe7e61d0d99995507b0b5df0836c958b6da0dafaf1e1f116ef286",
+        "conclusion": "按所列经典同轴以太网的最大单段长度，10BASE5为500m，A成立；10BASE2单段实际185m，应注明子标准。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-3-096",
+        "sourceContentHash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
+        "primaryNoteChapter": 3,
+        "primaryTopic": "共享式以太网",
+        "topicCandidates": [
+          "共享式以太网"
+        ],
+        "status": "reviewed",
+        "noteSha256": "09a50fb2e1ffe7e61d0d99995507b0b5df0836c958b6da0dafaf1e1f116ef286"
+      },
+      "registry": {
+        "id": "cn-3-096",
+        "hash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
+        "sourcePath": "ch3/quiz.html",
+        "sourceOrdinal": 96
+      },
+      "enOverlay": {
+        "sourceHash": "991d875da7815890ea4e50ca58634bf54638eae1ad791578ccb37fa741885383",
+        "stemHtml": "<p>Under IEEE 802.3, what is the maximum length of a coaxial cable segment without a repeater?</p>",
+        "optionsHtml": [
+          "<li>A. 500m</li>",
+          "<li>B. 200m</li>",
+          "<li>C. 100m</li>",
+          "<li>D. 50m</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-117",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "ipv6-excluded-details",
+      "reason": "IPv6 路由器分片与 ICMPv6 Packet Too Big 细节，属于考纲明确不考的 ICMPv6/扩展细节。",
+      "question": {
+        "id": "cn-4-117",
+        "sourceChapter": 4,
+        "sourceSection": "4.3",
+        "sourceHeading": "选择题 · 4.3 IPv6（第 94～100 题）",
+        "sourceLabel": "第 99 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 117,
+        "hash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
+        "stemHtml": "<p>若一个路由器收到的 IPv6 数据报因太大而不能转发到链路上，则路由器将把该数据报（　）</p>",
+        "optionsHtml": [
+          "<li>A. 丢弃</li>",
+          "<li>B. 暂存</li>",
+          "<li>C. 分片</li>",
+          "<li>D. 转发至能支持该数据报的链路上</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：A</p>\n<p><strong>解析：</strong>IPv6 中不允许在中间路由器进行分片。因此，若路由器发现到来的数据报太大而不能转发到输出链路上，则直接丢弃该数据报，并向源点发送一个\"分组太大\"的 ICMPv6 报文，由源点自行进行分片后重发。</p>\n</div>",
+        "answer": "A",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-117",
+        "sourceContentHash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 117,
+        "sourceAnswer": "A",
+        "status": "verified",
+        "scoring": "auto",
+        "noteChapter": 4,
+        "noteHeading": "数据报首部",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "IPv6路由器不分片，丢弃并回ICMPv6 Packet Too Big，A成立。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-4-117",
+        "sourceContentHash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "数据报首部",
+        "topicCandidates": [
+          "数据报首部"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-117",
+        "hash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 117
+      },
+      "enOverlay": {
+        "sourceHash": "63cbaca78ff5a878914fef51a6b8eb1b8569d22d56a4724fb7df2ec92aaa008a",
+        "stemHtml": "<p>What does a router do if an IPv6 datagram it receives is too large to forward onto the outgoing link?</p>",
+        "optionsHtml": [
+          "<li>A. It discards the datagram.</li>",
+          "<li>B. It temporarily buffers the datagram.</li>",
+          "<li>C. It fragments the datagram.</li>",
+          "<li>D. It forwards the datagram onto a link that can accommodate it.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-146",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "mrp-multicast-routing",
+      "reason": "多播路由转发与单播仿真时延比较，属于 4.5 多播路由选择协议细节。",
+      "question": {
+        "id": "cn-4-146",
+        "sourceChapter": 4,
+        "sourceSection": "4.5",
+        "sourceHeading": "选择题 · 4.5 IP 多播（第 128～131 题）",
+        "sourceLabel": "第 128 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 146,
+        "hash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
+        "stemHtml": "<p>下列关于多播概念的描述中，错误的是（　）</p>",
+        "optionsHtml": [
+          "<li>A. 在单播路由选择中，路由器只能从它的一个接口转发收到的分组</li>",
+          "<li>B. 在多播路由选择中，路由器可以从它的多个接口转发收到的分组</li>",
+          "<li>C. 用多个单播仿真一个多播时需要更多的带宽</li>",
+          "<li>D. 用多个单播仿真一个多播时，时延基本上是相同的</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：D</p>\n<p><strong>解析：</strong>多个单播可以仿真多播，但是一个多播所需的带宽要小于多个单播带宽之和；用多个单播仿真一个多播时，路由器的时延将很大，而处理一个多播分组的时延是很小的，D 错误。</p>\n</div>",
+        "answer": "D",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-146",
+        "sourceContentHash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 146,
+        "sourceAnswer": "D",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 4,
+        "noteHeading": "IP 多播",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "多单播可增共享链路负载，因此不保证与多播时延相同，D是意图错误项；多播时延也不必然总更低，需负载与拓扑条件。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-4-146",
+        "sourceContentHash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "IP 多播",
+        "topicCandidates": [
+          "IP 多播"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-146",
+        "hash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 146
+      },
+      "enOverlay": {
+        "sourceHash": "9832261dc9a263e99abebd25e4a65a6ce2ba447aa9fa5e9b1cabcf3a4473094e",
+        "stemHtml": "<p>Which statement about multicast is incorrect?</p>",
+        "optionsHtml": [
+          "<li>A. In unicast routing, a router can forward a received packet through only one interface.</li>",
+          "<li>B. In multicast routing, a router can forward a received packet through multiple interfaces.</li>",
+          "<li>C. Emulating a single multicast transmission with multiple unicast transmissions requires more bandwidth.</li>",
+          "<li>D. Emulating a single multicast transmission with multiple unicast transmissions results in essentially the same delay as multicast.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-147",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "mrp-multicast-routing",
+      "reason": "多播路由环路避免机制，涉及多播转发树，属于 4.5 多播路由选择协议细节。",
+      "question": {
+        "id": "cn-4-147",
+        "sourceChapter": 4,
+        "sourceSection": "4.5",
+        "sourceHeading": "选择题 · 4.5 IP 多播（第 128～131 题）",
+        "sourceLabel": "第 129 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 147,
+        "hash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
+        "stemHtml": "<p>在设计多播路由时，为了避免路由环路，（　）</p>",
+        "optionsHtml": [
+          "<li>A. 采用了水平分割技术</li>",
+          "<li>B. 构造多播转发树</li>",
+          "<li>C. 采用了 IGMP</li>",
+          "<li>D. 通过生存时间 (TTL) 字段</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：B</p>\n<p><strong>解析：</strong>因为树具有不存在环路的特性，所以构造一个多播转发树，通过该转发树，既能将多播分组传送到组内的每台主机，又能避免环路。水平分割用于避免距离-向量算法中的无穷计数问题；TTL 字段用于防止 IP 分组因为环路而在网络中无限循环；IGMP 是网际组管理协议，用于管理多播组成员，均不是设计多播路由时避免路由环路的手段。</p>\n</div>",
+        "answer": "B",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-147",
+        "sourceContentHash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 147,
+        "sourceAnswer": "B",
+        "status": "verified",
+        "scoring": "auto",
+        "noteChapter": 4,
+        "noteHeading": "多播路由选择协议（MRP）",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "转发树无环，B成立；TTL只限制环路寿命不消除环路。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-4-147",
+        "sourceContentHash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "多播路由选择协议（MRP）",
+        "topicCandidates": [
+          "多播路由选择协议（MRP）"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-147",
+        "hash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 147
+      },
+      "enOverlay": {
+        "sourceHash": "ec2d1ae9b6c74ec727f09afc657a30dbb2b4f297c9a73ce9f4f9c008963b94fc",
+        "stemHtml": "<p>How are routing loops avoided in multicast routing?</p>",
+        "optionsHtml": [
+          "<li>A. By using split horizon</li>",
+          "<li>B. By constructing a multicast forwarding tree</li>",
+          "<li>C. By using IGMP</li>",
+          "<li>D. By using the Time to Live (TTL) field</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-150",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "mobile-ip",
+      "reason": "移动 IP 的代理发现、注册、隧道与路由机制，属于 4.6 移动 IP。",
+      "question": {
+        "id": "cn-4-150",
+        "sourceChapter": 4,
+        "sourceSection": "4.6",
+        "sourceHeading": "选择题 · 4.6 移动 IP（第 132～134 题）",
+        "sourceLabel": "第 132 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 150,
+        "hash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
+        "stemHtml": "<p>下列关于移动 IP 工作原理的描述中，错误的是（　）</p>",
+        "optionsHtml": [
+          "<li>A. 移动 IP 的基本工作过程可以分为代理发现、注册、分组路由与注销 4 个阶段</li>",
+          "<li>B. 节点在使用移动 IP 进行通信时，归属代理和外部代理之间需要建立一条隧道</li>",
+          "<li>C. 移动节点到达新的网络后，通过注册过程把自己新的可达信息通知外部代理</li>",
+          "<li>D. 移动 IP 的分组路由可以分为单播、广播与多播</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：C</p>\n<p><strong>解析：</strong>选项 C 应为向归属代理通知移动节点的新可达信息（转交地址）。这样，归属代理就可将发往移动节点的分组通过隧道转到转交地址（外部代理），再由外部代理交付给移动节点。移动 IP 的基本工作过程分为代理发现、注册、分组路由与注销 4 个阶段；归属代理截获发往移动站的分组后，构建一条通往转交地址的 IP 隧道，将原始分组封装在新 IP 包中转发给外部代理；分组路由可分为单播、广播与多播。</p>\n</div>",
+        "answer": "C",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-150",
+        "sourceContentHash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 150,
+        "sourceAnswer": "C",
+        "status": "disputed",
+        "scoring": "self",
+        "noteChapter": 4,
+        "noteHeading": "网际协议",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "RFC5944规定注册的最终绑定在归属代理；使用外部代理转交地址时，移动节点先向外部代理发注册请求，外部代理再转交归属代理。因此C的“通知外部代理”并非在该模式下一定错误。使用共址转交地址又不要求外部代理存在，B的隧道终点叙述也非通用。需说明具体代理模型及注册最终目的。",
+        "checkId": null,
+        "references": [
+          {
+            "id": "rfc5944",
+            "title": "RFC5944：移动IPv4注册及转交地址",
+            "url": "https://www.rfc-editor.org/rfc/rfc5944.html"
+          }
+        ],
+        "reviewedAt": "2026-10-24",
+        "previousReview": {
+          "status": "disputed",
+          "scoring": "self",
+          "conclusion": "移动IPv4注册最终更新归属代理，但可经外部代理登记，C表述不足以单独排错；B还忽略共址转交地址无需外部代理的情形，题面未限定代理模型。",
+          "reviewedAt": "2026-10-23"
+        },
+        "answerLabel": "B、C都依赖转交地址与代理模型；无法唯一排错",
+        "recheckId": "recheck-20261024"
+      },
+      "mapping": {
+        "questionId": "cn-4-150",
+        "sourceContentHash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "网际协议",
+        "topicCandidates": [
+          "网际协议"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-150",
+        "hash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 150
+      },
+      "enOverlay": {
+        "sourceHash": "1f2cf63cdb535f27865b35c743411f264d8652f9ca19b2d191d8bf22dba714b9",
+        "stemHtml": "<p>Which statement about the operation of Mobile IP is incorrect?</p>",
+        "optionsHtml": [
+          "<li>A. Mobile IP operation can be divided into 4 stages, namely agent discovery, registration, packet routing, and deregistration.</li>",
+          "<li>B. When a node communicates using Mobile IP, a tunnel must be established between the home agent and the foreign agent.</li>",
+          "<li>C. After arriving on a new network, a mobile node uses registration to inform the foreign agent of its new reachability information.</li>",
+          "<li>D. Packet routing in Mobile IP can be classified as unicast, broadcast, or multicast.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-151",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "mobile-ip",
+      "reason": "移动 IP 归属地址与转交地址的行为细节，属于 4.6 移动 IP。",
+      "question": {
+        "id": "cn-4-151",
+        "sourceChapter": 4,
+        "sourceSection": "4.6",
+        "sourceHeading": "选择题 · 4.6 移动 IP（第 132～134 题）",
+        "sourceLabel": "第 133 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 151,
+        "hash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
+        "stemHtml": "<p>移动 IP 为移动主机设置了两个 IP 地址：归属地址和转交地址，（　）</p>",
+        "optionsHtml": [
+          "<li>A. 这两个地址都是固定的</li>",
+          "<li>B. 这两个地址随主机的移动而动态改变</li>",
+          "<li>C. 归属地址固定，转交地址动态改变</li>",
+          "<li>D. 归属地址动态改变，转交地址固定</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：C</p>\n<p><strong>解析：</strong>移动 IP 为移动主机设置的归属地址（永久地址）是固定不变的，用于标识该主机，其他主机始终用它与移动主机通信；转交地址则随移动主机所在的外部网络的变化而动态改变，是归属代理转发分组时的隧道终点。注意：转交地址仅用于移动站、归属代理和外地代理之间的通信，应用程序不会使用该地址。</p>\n</div>",
+        "answer": "C",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-151",
+        "sourceContentHash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 151,
+        "sourceAnswer": "C",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 4,
+        "noteHeading": "网际协议",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "经典移动IP归属地址保持稳定，转交地址随访问网络更新，C成立；转交地址也可共址在移动节点，不限外部代理。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-4-151",
+        "sourceContentHash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "网际协议",
+        "topicCandidates": [
+          "网际协议"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-151",
+        "hash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 151
+      },
+      "enOverlay": {
+        "sourceHash": "288004c7150636588aaceb93804f505cdc7459b836eaa0a87e78d16c355cb2cb",
+        "stemHtml": "<p>Mobile IP assigns a mobile host two IP addresses, a home address and a care-of address. How do these addresses behave as the host moves?</p>",
+        "optionsHtml": [
+          "<li>A. Both addresses remain fixed.</li>",
+          "<li>B. Both addresses change dynamically as the host moves.</li>",
+          "<li>C. The home address remains fixed, and the care-of address changes dynamically.</li>",
+          "<li>D. The home address changes dynamically, and the care-of address remains fixed.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-4-152",
+      "sourceBundle": "core",
+      "sourceChapter": 4,
+      "noteChapter": 4,
+      "exclusionCategory": "mobile-ip",
+      "reason": "移动 IP 跨网后的直接收发与三角路由行为，属于 4.6 移动 IP。",
+      "question": {
+        "id": "cn-4-152",
+        "sourceChapter": 4,
+        "sourceSection": "4.6",
+        "sourceHeading": "选择题 · 4.6 移动 IP（第 132～134 题）",
+        "sourceLabel": "第 134 题",
+        "sourceType": "单选",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 152,
+        "hash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
+        "stemHtml": "<p>若一台主机的 IP 地址为 160.80.40.20/16，则当它移动到了另一个不属于 160.80/16 子网的网络时，它将（　）（能否通过被访网络的路由器直接发送/接收数据报）</p>",
+        "optionsHtml": [
+          "<li>A. 可以直接接收和直接发送数据报，没有任何影响</li>",
+          "<li>B. 既不可以直接接收数据报，又不可以直接发送数据报</li>",
+          "<li>C. 不可以直接发送数据报，但可以直接接收数据报</li>",
+          "<li>D. 可以直接发送数据报，但不可以直接接收数据报</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：D</p>\n<p><strong>解析：</strong>该主机的归属网络是 160.80.0.0/16，当它移动到其他网络后，其 IP 地址仍为 160.80.40.20。被访网络的路由器检查目的网络时会发现该主机\"不在本网\"：当主机发送数据报时，源地址仍用其永久地址，可直接通过被访网络的路由器向外发送；但由于被访网络路由器的路由表中，属于 160.80.0.0/16 的分组不会被转发到本网络，外部发往 160.80.40.20 的分组也不会到达被访网络，因此该主机不能直接接收数据报，必须借助移动 IP 的归属代理/隧道机制才能接收。</p>\n</div>",
+        "answer": "D",
+        "grading": "auto",
+        "noteChapter": 4
+      },
+      "review": {
+        "questionId": "cn-4-152",
+        "sourceContentHash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 152,
+        "sourceAnswer": "D",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 4,
+        "noteHeading": "网际协议",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03",
+        "conclusion": "经典三角路由且访问网不做源地址过滤时可直接发、需隧道接收，D成立；入口过滤可能阻止外网归属源地址，需反向隧道。",
+        "checkId": null,
+        "references": [],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-4-152",
+        "sourceContentHash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
+        "primaryNoteChapter": 4,
+        "primaryTopic": "网际协议",
+        "topicCandidates": [
+          "网际协议"
+        ],
+        "status": "reviewed",
+        "noteSha256": "be99a448a82d617b253d9e5bd684440991f9822349029fa4707af2ac25237b03"
+      },
+      "registry": {
+        "id": "cn-4-152",
+        "hash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
+        "sourcePath": "ch4/quiz.html",
+        "sourceOrdinal": 152
+      },
+      "enOverlay": {
+        "sourceHash": "cf9da94862cf89f67b1a3b2ee19381db836f25559079cc610d3d726bcc2880f1",
+        "stemHtml": "<p>A host with IP address 160.80.40.20/16 moves to a network outside the 160.80/16 subnet. Can it send and receive datagrams directly through a router on the visited network?</p>",
+        "optionsHtml": [
+          "<li>A. It can receive and send datagrams directly without any disruption.</li>",
+          "<li>B. It can neither receive nor send datagrams directly.</li>",
+          "<li>C. It cannot send datagrams directly, but it can receive them directly.</li>",
+          "<li>D. It can send datagrams directly, but it cannot receive them directly.</li>"
+        ]
+      }
+    },
+    {
+      "id": "cn-5-064",
+      "sourceBundle": "core",
+      "sourceChapter": 5,
+      "noteChapter": 5,
+      "exclusionCategory": "tcp-plus3-mss",
+      "reason": "显式要求按 RFC 5681 快恢复 +3 MSS 口径计算，26-27 浙大计院明确不考该临时膨胀。",
+      "question": {
+        "id": "cn-5-064",
+        "sourceChapter": 5,
+        "sourceSection": "5.3",
+        "sourceHeading": "选择题 · 5.3 TCP（第 28～88 题）",
+        "sourceLabel": "第 64 题",
+        "sourceType": "单选",
+        "sourcePath": "ch5/quiz.html",
+        "sourceOrdinal": 64,
+        "hash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
+        "stemHtml": "<p>在一个 TCP 连接中，MSS 为 1KB，当拥塞窗口为 34KB 时收到了 3 个冗余 ACK 报文。若在接下来的 4RTT 内报文段传输都是成功的，则当这些报文段均得到确认后，拥塞窗口的大小是（　）</p>",
+        "optionsHtml": [
+          "<li>A. 8KB</li>",
+          "<li>B. 16KB</li>",
+          "<li>C. 20KB</li>",
+          "<li>D. 21KB</li>"
+        ],
+        "answerHtml": "<div class=\"ans-body\">\n<p class=\"ans-key\">答案：D</p>\n<p><strong>解析：</strong>条件“收到了 3 个冗余 ACK 报文”说明此时应执行快恢复算法：因此慢开始门限值设为 17KB，并且此时 cwnd 也被设为 17KB。第 1 个 RTT 后，cwnd = 18KB；第 2 个 RTT 后，cwnd = 19KB；第 3 个 RTT 后，cwnd = 20KB；第 4 个 RTT 后，发出的报文全部得到确认，cwnd 再增加 1KB，变为 21KB。注意 cwnd 的增加都发生在收到确认报文后。</p>\n</div>",
+        "answer": "D",
+        "grading": "auto",
+        "noteChapter": 5
+      },
+      "review": {
+        "questionId": "cn-5-064",
+        "sourceContentHash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
+        "sourcePath": "ch5/quiz.html",
+        "sourceOrdinal": 64,
+        "sourceAnswer": "D",
+        "status": "qualified",
+        "scoring": "auto",
+        "noteChapter": 5,
+        "noteHeading": "拥塞控制",
+        "noteSha256": "120caa22d1cdd02990577fd1f16f700c99beb00cd678cfcc70aff2293ec32c35",
+        "conclusion": "按教材忽略快速恢复临时膨胀、从半窗17开始逐RTT+1，4轮后21KB，D成立；标准Reno细节需区分快速恢复阶段。",
+        "checkId": "calc:cn-5-064",
+        "references": [
+          {
+            "id": "rfc5681",
+            "title": "RFC 5681：慢开始、拥塞避免和快速恢复",
+            "url": "https://www.rfc-editor.org/rfc/rfc5681.html"
+          }
+        ],
+        "reviewedAt": "2026-10-23"
+      },
+      "mapping": {
+        "questionId": "cn-5-064",
+        "sourceContentHash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
+        "primaryNoteChapter": 5,
+        "primaryTopic": "拥塞控制",
+        "topicCandidates": [
+          "拥塞控制"
+        ],
+        "status": "reviewed",
+        "noteSha256": "120caa22d1cdd02990577fd1f16f700c99beb00cd678cfcc70aff2293ec32c35"
+      },
+      "registry": {
+        "id": "cn-5-064",
+        "hash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
+        "sourcePath": "ch5/quiz.html",
+        "sourceOrdinal": 64
+      },
+      "enOverlay": {
+        "sourceHash": "d3c7acfcf699498ffa7efa872ad93da1393f7c96f1f4fe75531e72f334d660b5",
+        "stemHtml": "<p>In a TCP connection, MSS is 1KB and 3 duplicate ACK segments are received when the congestion window is 34KB. If segment transmission is successful during the next 4RTT, what is the congestion-window size after all these segments have been acknowledged?</p>",
+        "optionsHtml": [
+          "<li>A. 8KB</li>",
+          "<li>B. 16KB</li>",
+          "<li>C. 20KB</li>",
+          "<li>D. 21KB</li>"
+        ]
+      }
+    }
+  ]
+}

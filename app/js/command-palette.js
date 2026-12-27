@@ -7,7 +7,7 @@ import { headingSlug } from "./markdown.js";
 function groupsFor(dataset, query) {
   const last = dataset.byId.get(getUI().lastQuestionId);
   const shortcuts = [
-    { title: "浙大计院核心题库（LKJ100 / 许海涛 / 陆魁军）", keywords: "zju lkj 100 期末 英文 百题 许海涛 陆魁军", href: zjuHash() },
+    { title: "浙大计院题库（核心 / 韩劲松 / 历年真题 / 智云补充）", keywords: "zju lkj 100 期末 英文 百题 许海涛 陆魁军 韩劲松 历年真题 智云", href: zjuHash() },
     { title: "冲刺路线图", href: "#/plan" },
     { title: "艾宾浩斯今日到期盲答复习", href: queueHash({ mode: "due", fresh: "1" }) },
     { title: "错题盲答重刷", href: queueHash({ mode: "wrong", fresh: "1" }) },

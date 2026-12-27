@@ -60,7 +60,7 @@ test('a confirmed source answer still accepts compatible old attempts', () => {
 test('chapter seven imports and merges alongside the original stable IDs', () => {
   const extra = require('../data/ch7-bundle.json');
   const combined = new Map([...questions, ...extra.questions].map(q => [q.id,q]));
-  assert.equal(combined.size, 665);
+  assert.equal(combined.size, 656);
   const added = extra.questions.find(q => q.grading === 'auto');
   const incoming = S.empty();
   incoming.records[added.id] = [{hash:added.hash, answer:added.answer, correct:true, at:'2026-11-17T00:00:00.000Z'}];
@@ -136,11 +136,11 @@ test('merge is strictly commutative and idempotent across zero dailyActivity and
   assert.deepEqual(S.merge(normA, normB), S.merge(normB, normA));
 });
 
-test('zju bank imports and merges alongside 665 baseline and rejects out-of-range option D on 3-option MCQ', () => {
+test('zju bank imports and merges alongside the reduced core baseline and rejects out-of-range option D on 3-option MCQ', () => {
   const ch7 = require('../data/ch7-bundle.json');
   const zju = require('../data/zju-bundle.json');
   const combined = new Map([...questions, ...ch7.questions, ...zju.questions].map(item => [item.id, item]));
-  assert.equal(combined.size, 879);
+  assert.equal(combined.size, 995);
 
   const q40 = combined.get('zju-lkj-040');
   const q107 = combined.get('zju-xht-q1-07'); // 仅 A/B/C 三个选项

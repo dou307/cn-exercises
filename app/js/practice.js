@@ -371,6 +371,12 @@ function buildAnswerPanel(q, { onSelfRight, onSelfWrong, onSelfChange, answered,
       panel.appendChild(buildReviewBox());
     }
   }
+  if (q.examTip) {
+    const tip = el("div", { class: "exam-tip" });
+    tip.appendChild(el("h4", { text: "浙大 26–27 口径提醒" }));
+    tip.appendChild(el("p", { text: q.examTip }));
+    panel.appendChild(tip);
+  }
 
   // 自评按钮
   if (!q.isAuto && !q.disputed) {

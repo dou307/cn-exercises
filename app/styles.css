@@ -1041,6 +1041,13 @@ h3 { font-size: 15.5px; font-weight: 650; margin: 0 0 8px; }
 .review-box h4 { margin: 0 0 6px; font-size: 14px; color: var(--accent); }
 .review-box.is-warn h4 { color: var(--warn); }
 .review-refs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
+.exam-tip {
+  margin-top: 14px; padding: 10px 13px; border-radius: 10px;
+  background: var(--obsidian-soft); border: 1px solid var(--obsidian-border);
+  color: var(--text); font-size: 14px; line-height: 1.65;
+}
+.exam-tip h4 { margin: 0 0 4px; color: var(--obsidian); font-size: 13.5px; }
+.exam-tip p { margin: 0; }
 .source-answer-fold {
   margin-top: 12px; padding: 8px 12px; border-radius: 9px;
   background: var(--surface-2); border: 1px solid var(--border);
@@ -1913,6 +1920,7 @@ details.md-callout[open] > summary.md-callout-title::after { transform: rotate(9
   .stats-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
   .heatmap-panel { padding: 12px; }
   .btn { padding: 8px 12px; font-size: 13.5px; }
+  .exam-tip { padding: 9px 11px; font-size: 13.5px; }
 }
 
 /* ---------- 浙大计院题库专区与配图 ---------- */

@@ -33,6 +33,49 @@ def verify_dist_privacy(out: Path) -> None:
                     break
     if leaks:
         raise SystemExit("发布目录隐私检查失败：\n- " + "\n- ".join(leaks))
+    if (out / "archive").exists():
+        raise SystemExit("发布目录验收失败：dist 中不得包含 archive/ 目录")
+    archive_path = ROOT / "archive" / "excluded-out-of-scope" / "excluded-questions.json"
+    if archive_path.exists():
+        archived = json.loads(archive_path.read_text(encoding="utf-8")).get("items", [])
+        ids = {item.get("id") for item in archived}
+        packaged_ids = set()
+        for path in out.rglob("*.json"):
+            try:
+                value = json.loads(path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            text = json.dumps(value, ensure_ascii=False)
+            if any(qid and qid in text for qid in ids):
+                packaged_ids.update(qid for qid in ids if qid in text)
+        if packaged_ids:
+            raise SystemExit("发布目录验收失败：检测到已归档题目 ID")
+
+def copy_docs_without_archived_ids(source: Path, target: Path) -> None:
+    """复制公开文档时移除已归档题目 ID 所在的整行，避免静态文档重新暴露题目。"""
+    archive_path = ROOT / "archive" / "excluded-out-of-scope" / "excluded-questions.json"
+    archived_ids = set()
+    if archive_path.exists():
+        archived_ids = {
+            item.get("id")
+            for item in json.loads(archive_path.read_text(encoding="utf-8")).get("items", [])
+            if item.get("id")
+        }
+    target.mkdir(parents=True, exist_ok=True)
+    for path in sorted(source.rglob("*")):
+        relative = path.relative_to(source)
+        destination = target / relative
+        if path.is_dir():
+            destination.mkdir(parents=True, exist_ok=True)
+        elif path.suffix.lower() in TEXT_EXTS:
+            lines = path.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
+            destination.write_text(
+                "".join(line for line in lines if not any(qid in line for qid in archived_ids)),
+                encoding="utf-8",
+            )
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
 
 
 def main():
@@ -43,10 +86,10 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     out.mkdir()
-    for folder in ("app", "docs"):
-        shutil.copytree(ROOT / folder, out / folder)
+    shutil.copytree(ROOT / "app", out / "app")
+    copy_docs_without_archived_ids(ROOT / "docs", out / "docs")
     (out / "data/reviews").mkdir(parents=True)
-    for filename in ("questions.json", "mappings.json", "ch7-bundle.json", "zju-bundle.json", "en-overlay.json"):
+    for filename in ("questions.json", "mappings.json", "ch7-bundle.json", "zju-bundle.json", "en-overlay.json", "zju-exam-tips.json"):
         shutil.copy2(ROOT / "data" / filename, out / "data" / filename)
     shutil.copy2(ROOT / "data/reviews/all.json", out / "data/reviews/all.json")
     notes = json.loads((ROOT / "data/notes.json").read_text(encoding="utf-8"))
@@ -65,7 +108,7 @@ def main():
         "Snapshot: 4efa1e80be9d44b9485c6b2420fc26be01c0deca\n"
         "Original source notice: personal study only; no commercial use or redistribution. No additional license is granted by this site.\n"
         "Chapter 7: original supplemental exercises.\n"
-        "ZJU CN Bank: curated lkj100, XHT quizzes/homeworks, and LKJ homeworks for personal study.\n",
+        "ZJU CN Bank: curated core banks, HJS homework, past finals, and classroom supplements for personal study.\n",
         encoding="utf-8",
     )
     verify_dist_privacy(out)
