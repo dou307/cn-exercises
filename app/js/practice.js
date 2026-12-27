@@ -950,7 +950,7 @@ export function renderChapterPlayer(container, route, dataset) {
 
   let list = chapter.questions;
   const sec = route.params.section || "";
-  if (sec) list = list.filter((q) => q.sourceSection === sec);
+  if (sec) list = list.filter((q) => q.chapterSectionId === sec || q.sourceSection === sec);
   if (!list.length) {
     container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "当前范围暂无题目。" })]));
     return () => {};
@@ -1028,6 +1028,7 @@ export function renderChapterPlayer(container, route, dataset) {
       currentId: q.id,
       currentQuestion: q,
       dataset,
+      groupBy: "chapter",
       onSelectQuestion: (qId) => {
         const target = list.findIndex((item) => item.id === qId);
         if (target >= 0) go(target);
@@ -1068,7 +1069,7 @@ export function renderZjuPlayer(container, route, dataset) {
 
   let list = bank.questions;
   const sec = route.params.section || "";
-  if (sec) list = list.filter((q) => q.sourceSection === sec);
+  if (sec) list = list.filter((q) => q.chapterSectionId === sec || q.sourceSection === sec);
   if (!list.length) {
     container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "当前范围暂无题目。" })]));
     return () => {};
@@ -1145,6 +1146,7 @@ export function renderZjuPlayer(container, route, dataset) {
       currentId: q.id,
       currentQuestion: q,
       dataset,
+      groupBy: "source",
       onSelectQuestion: (qId) => {
         const target = list.findIndex((item) => item.id === qId);
         if (target >= 0) go(target);
@@ -1253,6 +1255,7 @@ export function renderSingleQuestion(container, route, dataset) {
     currentId: q.id,
     currentQuestion: q,
     dataset,
+    groupBy: useChapterContext ? "chapter" : "source",
     questionParamsFor: paramsForSibling,
   });
 
@@ -1555,6 +1558,7 @@ export function renderQueuePlayer(container, route, dataset) {
       currentQuestion: q,
       dataset,
       blind: Boolean(snap.blind),
+      groupBy: "chapter",
       onSelectQuestion: (qId) => {
         const target = questions.findIndex((item) => item.id === qId);
         if (target >= 0) go(target);

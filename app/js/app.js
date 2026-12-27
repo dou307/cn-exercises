@@ -816,10 +816,11 @@ function renderChapter(container, route, dataset) {
     if (groupMode === "section") {
       const bySec = new Map();
       for (const q of matched) {
-        if (!bySec.has(q.sourceSection)) {
-          bySec.set(q.sourceSection, { title: q.chapterSectionTitle || q.sectionTitle, items: [] });
+        const secKey = q.chapterSectionId || q.sourceSection;
+        if (!bySec.has(secKey)) {
+          bySec.set(secKey, { title: q.chapterSectionTitle || q.sectionTitle, items: [] });
         }
-        bySec.get(q.sourceSection).items.push(q);
+        bySec.get(secKey).items.push(q);
       }
       for (const [secId, grp] of bySec) {
         const defaultOpen = true;

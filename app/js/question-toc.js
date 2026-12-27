@@ -105,6 +105,7 @@ export function showRightRail({
   currentQuestion,
   dataset,
   blind = false,
+  groupBy = "auto",
   onSelectQuestion,
   questionParams = {},
   questionParamsFor = null,
@@ -238,11 +239,16 @@ export function showRightRail({
     }
 
     const groups = new Map();
-    const hasMixed = filtered.some((q) => !q.isZjuBank) && filtered.some((q) => q.isZjuBank);
+    const useChapterGrouping =
+      groupBy === "chapter" ? true : groupBy === "source" ? false : list.some((q) => !q.isZjuBank);
     for (const q of filtered) {
-      const secKey = q.sourceSection || String(q.noteChapter);
+      const secKey = useChapterGrouping
+        ? (q.chapterSectionId || q.sourceSection || String(q.noteChapter))
+        : (q.sourceSection || String(q.noteChapter));
       if (!groups.has(secKey)) {
-        const title = hasMixed ? (q.chapterSectionTitle || q.sectionTitle || secKey) : (q.sectionTitle || secKey);
+        const title = useChapterGrouping
+          ? (q.chapterSectionTitle || q.sectionTitle || secKey)
+          : (q.sectionTitle || secKey);
         groups.set(secKey, { title, items: [] });
       }
       groups.get(secKey).items.push(q);

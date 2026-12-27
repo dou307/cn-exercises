@@ -149,7 +149,12 @@ export async function loadDataset() {
       const bankId = raw.bankId || "";
       const bankTitle = raw.bankTitle || "";
       const secTitle = raw.sourceSectionTitle || resolveSectionTitle(raw.sourceSection);
-      const chapterSectionTitle = isZjuBank ? `${bankTitle} · ${secTitle}` : secTitle;
+      const chapterSectionId = isZjuBank
+        ? (raw.sourceSection === "extra-sdn" ? "zju::extra-sdn" : `zju::${bankId}`)
+        : raw.sourceSection;
+      const chapterSectionTitle = isZjuBank
+        ? (raw.sourceSection === "extra-sdn" ? "浙大题库 · SDN 专题补充" : `浙大题库 · ${bankTitle}`)
+        : secTitle;
 
       return {
         ...raw,
@@ -169,6 +174,7 @@ export async function loadDataset() {
         chapterTitle: chapterMeta.titleZh,
         noteFile: note ? `${note.name}.md` : chapterMeta.noteFile,
         sectionTitle: secTitle,
+        chapterSectionId,
         chapterSectionTitle,
         primaryTopic,
         topicTitles,
@@ -207,9 +213,9 @@ export async function loadDataset() {
     for (const q of questions) {
       const secMap = sectionsByChapter.get(q.noteChapter);
       if (secMap) {
-        if (!secMap.has(q.sourceSection)) {
-          secMap.set(q.sourceSection, {
-            id: q.sourceSection,
+        if (!secMap.has(q.chapterSectionId)) {
+          secMap.set(q.chapterSectionId, {
+            id: q.chapterSectionId,
             title: q.chapterSectionTitle,
             chapterId: q.noteChapter,
             isZjuBank: q.isZjuBank,
@@ -217,7 +223,7 @@ export async function loadDataset() {
             questions: [],
           });
         }
-        secMap.get(q.sourceSection).questions.push(q);
+        secMap.get(q.chapterSectionId).questions.push(q);
       }
 
       if (q.primaryTopic) {

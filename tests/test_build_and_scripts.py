@@ -167,7 +167,7 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertEqual(sum(q["bankId"] == "zju-extra" for q in questions), 17)
         self.assertEqual(
             Counter(q["noteChapter"] for q in questions),
-            Counter({1: 31, 2: 45, 3: 85, 4: 74, 5: 51, 6: 38, 7: 15}),
+            Counter({1: 34, 2: 44, 3: 85, 4: 72, 5: 51, 6: 38, 7: 15}),
         )
         for qid in (
             "zju-hjs-hw2-04",

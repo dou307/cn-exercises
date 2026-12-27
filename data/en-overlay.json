@@ -6341,20 +6341,20 @@
     "zju-past-2526-09": {
       "stemHtml": "<p>A problem gives seven hexadecimal IPv4/TCP headers captured at Host A and Host B. Determine the destination-address count, TTL, source and destination IP addresses, ports, the NAT-induced address change, and the fragments of datagram 6 for MTU=1200.</p>",
       "optionsHtml": [],
-      "sourceHash": "72d5ff713dd9a9b3b54d039a261abbf43b416ca45d285b2941973025239b1f19"
+      "sourceHash": "b515cc0d9ab622ffb24b63df20d0a5978085dc835f7241e6d26f2ee263573146"
     },
     "zju-past-2324-05": {
       "stemHtml": "<p>The 2023-24 recall-paper large problem asks for CSMA/CD collision-detection times and effective throughput using a 10-Mbps link, a 2-km distance, propagation speed 2x10^8 m/s, a 1518-byte data frame, and a 64-byte acknowledgement frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-a.png\" alt=\"past-2324-csma-a\" loading=\"lazy\"></figure>",
       "optionsHtml": [],
-      "sourceHash": "547e57298ae9185d6e866cacb2101b311f3f1559f4d6f525b2f33d70595e5e9c"
+      "sourceHash": "8376b5488320fce18db1a6f901bf2e88d076278ed3b76d1f16f34eb9c93a50cb"
     },
     "zju-extra-zy-03": {
       "stemHtml": "<p>A classroom screenshot compares 4B/5B and Manchester encoding. For an effective data rate of 100 Mbps, what encoded bit rate or baud rate is required for each scheme?</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/extra-hjs-phy.png\" alt=\"extra-hjs-phy\" loading=\"lazy\"></figure>",
       "optionsHtml": [],
-      "sourceHash": "2ba4660b7854a82282eb7b3d8aaa3b07f422b05957bc6453ddb9261eefd3e87b"
+      "sourceHash": "bb68e7b66bc7d6ad43b743a23a50ec6b96350e4a8ab83c415d4af4de639b565c"
     },
     "zju-past-2425-36": {
-      "sourceHash": "f6345d486e3beba511ac6332b56152acd2b6ffa2c742540d2730478613ad4bf3",
+      "sourceHash": "d60bc380c59cfe45b2db33ac26582ed52fac6de33870aa59beceef27936cf95b",
       "stemHtml": "<p>The 24-25 final-exam recall large problem provides configuration logs for multilayer switches, OSPF, and several routers. Use the configuration to fill in Client 1, Server 1, a static route, TTL, and the source and destination MAC addresses of the returning HTTP frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2425-gns3.png\" alt=\"past-2425-gns3\" loading=\"lazy\"></figure>",
       "optionsHtml": []
     }
