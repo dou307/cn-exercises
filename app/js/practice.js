@@ -10,6 +10,7 @@ import { noteLink, getPrefs, saveSettings, storageKey } from "./settings.js";
 import { showRightRail, openRightPanel, revealRightAiCache, maskRightAiCache } from "./question-toc.js";
 import { navigate, questionHash, queueHash, notesHash, chapterHash, zjuHash, buildHash } from "./router.js";
 import { recordReviewOutcome, getDueReviewItems, getBeginnerChapterQueue } from "./study-plan.js";
+import { isCoreTier1Chapter } from "./tiers.js";
 import { showToast } from "./toast.js";
 
 export { showToast };
@@ -970,6 +971,9 @@ export function renderChapterPlayer(container, route, dataset) {
   }
 
   let list = chapter.questions;
+  const pool = route.params.pool === "zju" || route.params.pool === "core" ? route.params.pool : "";
+  if (pool === "zju") list = list.filter((q) => q.isZjuBank);
+  else if (pool === "core") list = list.filter((q) => !q.isZjuBank);
   const sec = route.params.section || "";
   if (sec) list = list.filter((q) => q.chapterSectionId === sec || q.sourceSection === sec);
   if (!list.length) {
@@ -984,11 +988,25 @@ export function renderChapterPlayer(container, route, dataset) {
   let cardCtrl = null;
 
   const secTitle = sec ? (chapter.sections.find((s) => s.id === sec)?.title || dataset.sectionTitle(sec)) : "";
+  const poolTitle =
+    pool === "zju"
+      ? "浙大必刷题库"
+      : pool === "core"
+        ? isCoreTier1Chapter(chId)
+          ? "408 必刷题库"
+          : chId === 7
+            ? "第 7 章补充选刷"
+            : "408 拓展选刷"
+        : "";
 
   function go(nextIdx) {
     if (nextIdx < 0 || nextIdx >= list.length) return;
     index = nextIdx;
-    const hash = buildHash(`#/practice/${chId}`, { ...(sec ? { section: sec } : {}), i: String(index) });
+    const hash = buildHash(`#/practice/${chId}`, {
+      ...(pool ? { pool } : {}),
+      ...(sec ? { section: sec } : {}),
+      i: String(index),
+    });
     history.replaceState(null, "", hash);
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1008,10 +1026,14 @@ export function renderChapterPlayer(container, route, dataset) {
       el("div", { class: "practice-head-top" }, [
         el("div", {}, [
           el("div", { class: "crumbs" }, [
-            el("a", { href: chapterHash(chId), text: `← 第 ${chId} 章 · ${chapter.titleZh}` }),
+            el("a", { href: chapterHash(chId, pool ? { pool } : {}), text: `← 第 ${chId} 章 · ${chapter.titleZh}` }),
+            poolTitle ? el("span", { text: ` / ${poolTitle}` }) : null,
             sec ? el("span", { text: ` / ${secTitle}` }) : null,
           ].filter(Boolean)),
-          el("h1", { class: "practice-title", text: sec ? secTitle : `第 ${chId} 章连续练习` }),
+          el("h1", {
+            class: "practice-title",
+            text: sec ? secTitle : poolTitle ? `第 ${chId} 章 · ${poolTitle}` : `第 ${chId} 章连续练习`,
+          }),
         ]),
         buildPracticeToggles(renderSignal),
       ]),

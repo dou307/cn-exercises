@@ -92,7 +92,7 @@ export function parseHash(rawHash = location.hash) {
 
   if (head === "plan") return { view: "plan", params };
   if (head === "notes") return { view: "notes", chapterId: second || "", params };
-  if (head === "ch" && second) return { view: "chapter", chapterId: second, params };
+  if ((head === "ch" || head === "chapter") && second) return { view: "chapter", chapterId: second, params };
   if (head === "practice" && second) return { view: "practice", chapterId: second, params };
   if (head === "q" && second) return { view: "question", questionId: second, params };
   if (head === "queue") return { view: "queue", params };
