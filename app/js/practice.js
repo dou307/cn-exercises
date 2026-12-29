@@ -151,6 +151,13 @@ export function buildPracticeToggles(signal, onChange) {
     title: "单选答对后短暂延迟自动进入下一题",
     text: prefs.autoNext ? "⏭ 答对自动切题" : "⏭ 自动切题：关",
   });
+  const autoStarWrongBtn = el("button", {
+    type: "button",
+    class: `toggle-chip${prefs.autoStarWrong ? " is-on" : ""}`,
+    "aria-pressed": String(prefs.autoStarWrong),
+    title: "答错或自评做错时自动加入收藏夹",
+    text: prefs.autoStarWrong ? "★ 错题自动收藏" : "★ 错题收藏：关",
+  });
 
   function syncLabels() {
     const p = getPrefs();
@@ -160,6 +167,9 @@ export function buildPracticeToggles(signal, onChange) {
     autoNextBtn.classList.toggle("is-on", p.autoNext);
     autoNextBtn.setAttribute("aria-pressed", String(p.autoNext));
     autoNextBtn.textContent = p.autoNext ? "⏭ 答对自动切题" : "⏭ 自动切题：关";
+    autoStarWrongBtn.classList.toggle("is-on", p.autoStarWrong);
+    autoStarWrongBtn.setAttribute("aria-pressed", String(p.autoStarWrong));
+    autoStarWrongBtn.textContent = p.autoStarWrong ? "★ 错题自动收藏" : "★ 错题收藏：关";
   }
 
   instantBtn.addEventListener("click", () => {
@@ -178,8 +188,16 @@ export function buildPracticeToggles(signal, onChange) {
     onChange?.();
   }, { signal });
 
+  autoStarWrongBtn.addEventListener("click", () => {
+    const next = !getPrefs().autoStarWrong;
+    saveSettings({ autoStarWrong: next });
+    syncLabels();
+    showToast(next ? "已开启错题自动收藏" : "已关闭错题自动收藏");
+    onChange?.();
+  }, { signal });
+
   window.addEventListener("cn-exercises:settings-changed", syncLabels, { signal });
-  wrap.append(instantBtn, autoNextBtn);
+  wrap.append(instantBtn, autoNextBtn, autoStarWrongBtn);
   return wrap;
 }
 
@@ -729,6 +747,7 @@ export function buildCard(q, dataset, options = {}) {
         onSelfChange: () => {
           const updated = store.toggleSelfRating(q);
           if (updated) {
+            if (updated.autoStarred) showToast("自评做错已自动收藏");
             recordReviewOutcome(q.id, updated.correct, { attemptCount: store.getAttemptCount(q.id), isToggle: true });
             onSubmitted?.(q, updated.correct);
             renderCard();
@@ -784,7 +803,8 @@ export function buildCard(q, dataset, options = {}) {
     submittedThisRound = true;
     retrying = false;
     revealed = true;
-    store.recordAnswer(q, picked, isCorrect);
+    const recorded = store.recordAnswer(q, picked, isCorrect);
+    if (recorded?.autoStarred) showToast("答错已自动收藏");
     recordReviewOutcome(q.id, isCorrect, { attemptCount: store.getAttemptCount(q.id) });
     revealRightAiCache();
     onSubmitted?.(q, isCorrect);
@@ -798,7 +818,8 @@ export function buildCard(q, dataset, options = {}) {
     submittedThisRound = true;
     retrying = false;
     revealed = true;
-    store.recordAnswer(q, isRight ? "self-right" : "self-wrong", isRight);
+    const recorded = store.recordAnswer(q, isRight ? "self-right" : "self-wrong", isRight);
+    if (recorded?.autoStarred) showToast("自评做错已自动收藏");
     recordReviewOutcome(q.id, isRight, { attemptCount: store.getAttemptCount(q.id) });
     revealRightAiCache();
     onSubmitted?.(q, isRight);

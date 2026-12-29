@@ -101,7 +101,7 @@ export function loadSettings() {
 }
 
 export function getSettings() {
-  return { syncRepo: DEFAULT_SYNC_REPO, ...current };
+  return { syncRepo: DEFAULT_SYNC_REPO, autoStarWrong: true, ...current };
 }
 
 export function saveSettings(patch) {
@@ -137,6 +137,7 @@ export function getPrefs() {
   return {
     instantSubmit: Boolean(current.instantSubmit),
     autoNext: Boolean(current.autoNext),
+    autoStarWrong: current.autoStarWrong !== false,
     dailyGoal: Number.isFinite(goal) && goal >= 1 && goal <= 300 ? goal : 30,
     aiUseNotes: current.aiUseNotes !== false,
     focusMode: Boolean(current.focusMode),

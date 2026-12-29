@@ -4,7 +4,7 @@
  * 本地数据及 dou307/cn-exercises-progress 私有库格式 100% 向下兼容。
  */
 
-import { getSettings, saveSettings, getToken, setToken, isTestMode } from "./settings.js";
+import { getSettings, getPrefs, saveSettings, getToken, setToken, isTestMode } from "./settings.js";
 
 const STORAGE_KEY = isTestMode() ? "cn-exercises-test-v1" : "cn-exercises-20261023-v1";
 const UI_KEY = `${STORAGE_KEY}:ui:v1`;
@@ -155,6 +155,7 @@ export function statusSymbol(st) {
 
 export function recordAnswer(q, answer, correct, { bumpDaily = true } = {}) {
   if (!q || !state || q.disputed) return null;
+  const autoStarred = !correct && getPrefs().autoStarWrong && !Object.hasOwn(state.stars, q.id);
   const entry = {
     hash: q.hash,
     answer,
@@ -163,13 +164,14 @@ export function recordAnswer(q, answer, correct, { bumpDaily = true } = {}) {
     ...(q.review?.recheckId ? { reviewVersion: q.review.recheckId } : {}),
   };
   (state.records[q.id] ||= []).push(entry);
+  if (autoStarred) state.stars[q.id] = true;
   if (bumpDaily) {
     const day = localDateKey();
     state.dailyActivity ||= {};
     state.dailyActivity[day] = (state.dailyActivity[day] || 0) + 1;
   }
   persist(true);
-  return entry;
+  return { ...entry, autoStarred };
 }
 
 export function toggleSelfRating(q) {
@@ -178,8 +180,10 @@ export function toggleSelfRating(q) {
   if (!rec || (rec.answer !== "self-right" && rec.answer !== "self-wrong")) return null;
   rec.answer = rec.answer === "self-right" ? "self-wrong" : "self-right";
   rec.correct = rec.answer === "self-right";
+  const autoStarred = rec.answer === "self-wrong" && getPrefs().autoStarWrong && !Object.hasOwn(state.stars, q.id);
+  if (autoStarred) state.stars[q.id] = true;
   persist(true);
-  return rec;
+  return { ...rec, autoStarred };
 }
 
 export function isStarred(qId) {

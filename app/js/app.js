@@ -1747,6 +1747,10 @@ function renderSettings(container) {
     autoNextCk.checked = prefs.autoNext;
     autoNextCk.addEventListener("change", () => saveSettings({ autoNext: autoNextCk.checked }), { signal });
 
+    const autoStarWrongCk = el("input", { type: "checkbox" });
+    autoStarWrongCk.checked = prefs.autoStarWrong;
+    autoStarWrongCk.addEventListener("change", () => saveSettings({ autoStarWrong: autoStarWrongCk.checked }), { signal });
+
     const aiNotesCk = el("input", { type: "checkbox" });
     aiNotesCk.checked = prefs.aiUseNotes;
     aiNotesCk.addEventListener("change", () => saveSettings({ aiUseNotes: aiNotesCk.checked }), { signal });
@@ -1764,6 +1768,7 @@ function renderSettings(container) {
       el("h2", { text: "刷题偏好" }),
       el("label", { class: "setting-check-row" }, [instantCk, el("span", { text: "秒刷模式（点选单选选项立即判分）" })]),
       el("label", { class: "setting-check-row" }, [autoNextCk, el("span", { text: "答对后自动进入下一题" })]),
+      el("label", { class: "setting-check-row" }, [autoStarWrongCk, el("span", { text: "做错自动收藏（答错或自评需要复习时加入收藏夹）" })]),
       el("label", { class: "setting-check-row" }, [aiNotesCk, el("span", { text: "AI 讲解默认结合本地 Obsidian 笔记小节" })]),
       el("label", { class: "setting-field" }, [el("span", { text: "全覆盖后的每日保温目标题量" }), goalInput])
     );
