@@ -22,6 +22,39 @@ const CH7_SECTION_NAMES = {
 let cachedDataset = null;
 let loadingPromise = null;
 
+export function stripHeadingMarker(value) {
+  return String(value || "").replace(/^(?:🔥|🟡)\s+/, "").trim();
+}
+
+export function createNoteHeadingResolver(rawNotes) {
+  const headingAnchorByChapter = new Map();
+  const headingAnchorByFile = new Map();
+  for (const note of rawNotes || []) {
+    const lookup = new Map();
+    for (const rawLine of note.headings || []) {
+      const rawTitle = String(rawLine || "").replace(/^#{1,6}\s+/, "").trim();
+      if (!rawTitle) continue;
+      if (!lookup.has(rawTitle)) lookup.set(rawTitle, rawTitle);
+      const stripped = stripHeadingMarker(rawTitle);
+      if (stripped && !lookup.has(stripped)) lookup.set(stripped, rawTitle);
+    }
+    headingAnchorByChapter.set(Number(note.chapter), lookup);
+    if (note.name) {
+      headingAnchorByFile.set(`${note.name}.md`, lookup);
+      headingAnchorByFile.set(note.name, lookup);
+    }
+  }
+  return function resolveNoteHeading(chapterOrFile, topic) {
+    const clean = String(topic || "").trim();
+    if (!clean) return "";
+    const lookup =
+      headingAnchorByChapter.get(Number(chapterOrFile)) ||
+      headingAnchorByFile.get(String(chapterOrFile || "")) ||
+      null;
+    return lookup?.get(clean) || lookup?.get(stripHeadingMarker(clean)) || clean;
+  };
+}
+
 export function getTopicKey(chapterId, topicTitle) {
   return `${Number(chapterId)}::${String(topicTitle || "").trim()}`;
 }
@@ -109,6 +142,7 @@ export async function loadDataset() {
     const examTipEntries = examTips && typeof examTips.entries === "object" ? examTips.entries : {};
 
     const noteByChapter = new Map(rawNotes.map((n) => [Number(n.chapter), n]));
+    const resolveNoteHeading = createNoteHeadingResolver(rawNotes);
     const reviewById = new Map(allReviews.map((r) => [r.questionId, r]));
     const mappingById = new Map(allMappings.map((m) => [m.questionId, m]));
 
@@ -177,6 +211,7 @@ export async function loadDataset() {
         chapterSectionId,
         chapterSectionTitle,
         primaryTopic,
+        noteHeadingAnchor: resolveNoteHeading(raw.noteChapter, primaryTopic),
         topicTitles,
         topicKeys,
         stemText,
@@ -317,6 +352,7 @@ export async function loadDataset() {
       topicMap,
       sectionsByChapter,
       sectionTitle: resolveSectionTitle,
+      resolveNoteHeading,
     };
     return cachedDataset;
   })().catch((err) => {

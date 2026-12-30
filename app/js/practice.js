@@ -781,7 +781,7 @@ export function buildCard(q, dataset, options = {}) {
       pill.addEventListener("click", () => openRightPanel("notes", { topic }), { signal: localSignal });
       pills.appendChild(pill);
     }
-    const obHref = noteLink(q.noteFile, q.primaryTopic || "");
+    const obHref = noteLink(q.noteFile, q.noteHeadingAnchor || q.primaryTopic || "");
     if (obHref) {
       pills.appendChild(el("a", { href: obHref, class: "topic-obsidian-link", text: "↗ Obsidian" }));
     }

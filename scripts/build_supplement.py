@@ -2,6 +2,7 @@
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,12 +10,17 @@ ROOT = Path(__file__).resolve().parents[1]
 def build():
     source = json.loads((ROOT/'data/supplement-ch7.json').read_text(encoding='utf-8'))
     note = next(n for n in json.loads((ROOT/'data/notes.json').read_text(encoding='utf-8')) if n['chapter']==7)
+    note_topics = {
+        re.sub(r'^(?:🔥|🟡)\s+', '', h.lstrip('# ').strip())
+        for h in note['headings']
+        if h.startswith(('## ', '### '))
+    }
     bundle = {'questions':[], 'reviews':[], 'mappings':[]}
     ids = set()
     for i, item in enumerate(source['items'], 1):
         assert item['id'] not in ids
         ids.add(item['id'])
-        assert '## '+item['topic'] in note['headings'] or '### '+item['topic'] in note['headings']
+        assert item['topic'] in note_topics
         assert item['explanation'] and item['stem']
         choices = item.get('options', [])
         assert (len(choices)==4 and item['answer'] in 'ABCD') or (not choices and item['answer'] is None)

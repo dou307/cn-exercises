@@ -1,6 +1,7 @@
 """Bind maintained review inputs and section-level note candidates to source hashes."""
 from __future__ import annotations
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from review_checks import CHECKED_IDS
@@ -33,7 +34,10 @@ SECTION_CANDIDATES = {
 
 
 def note_has_heading(chapter, heading):
-    return any(h.lstrip("# ") == heading for h in by_chapter[chapter]["headings"])
+    return any(
+        re.sub(r"^(?:🔥|🟡)\s+", "", h.lstrip("# ").strip()) == heading
+        for h in by_chapter[chapter]["headings"]
+    )
 
 
 def main():

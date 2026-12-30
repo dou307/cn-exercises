@@ -47,7 +47,7 @@ class ServeTest(unittest.TestCase):
         (self.notes_dir / "images").mkdir()
         (self.notes_dir / "images" / "demo.png").write_bytes(b"\x89PNG\r\n\x1a\nDEMO")
         (self.notes_dir / "1-概述.md").write_text(
-            "# 概述\n\n## Internet\n\n网络由链路与节点组成。\n\n> ![[images/demo.png|500]]\n\n## 性能指标\n\n速率与时延计算。\n",
+            "# 概述\n\n## Internet\n\n网络由链路与节点组成。\n\n> ![[images/demo.png|500]]\n\n## 🔥 性能指标\n\n速率与时延计算。\n",
             encoding="utf-8",
         )
         (self.root / "secret.txt").write_text("top-secret", encoding="utf-8")
@@ -209,14 +209,14 @@ class ServeTest(unittest.TestCase):
         status, _, body = self._request(f"/api/notes/section?name={qname}&title={qtitle}")
         self.assertEqual(status, 200)
         sec = json.loads(body.decode("utf-8"))
-        self.assertEqual(sec["title"], "性能指标")
+        self.assertEqual(sec["title"], "🔥 性能指标")
         self.assertIn("速率与时延计算", sec["markdown"])
 
         status, _, body = self._request(f"/api/notes/search?q={urllib.parse.quote('速率 时延')}")
         self.assertEqual(status, 200)
         hits = json.loads(body.decode("utf-8"))["results"]
         self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0]["heading"], "性能指标")
+        self.assertEqual(hits[0]["heading"], "🔥 性能指标")
 
         status, _, raw = self._request("/api/notes/asset/images/demo.png")
         self.assertEqual(status, 200)

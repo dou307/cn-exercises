@@ -400,8 +400,9 @@ export function mountNotesPane(host, { question, dataset, initialTopic = "" }) {
     sectionBtn.disabled = !title;
     sectionBtn.setAttribute("aria-pressed", String(!full));
     chapterBtn.setAttribute("aria-pressed", String(full));
+    const resolvedTitle = title ? (dataset.resolveNoteHeading?.(file, title) || title) : "";
     page.href = noteHref(dataset, file, title ? headingSlug(title) : "");
-    setObsidianLink(ob, file, title);
+    setObsidianLink(ob, file, resolvedTitle);
   }
   async function load(force = false) {
     if (disposed) return;
@@ -412,7 +413,8 @@ export function mountNotesPane(host, { question, dataset, initialTopic = "" }) {
     body.replaceChildren(el("p", "sub", "正在读取本机笔记…"));
     const health = await checkNotesHealth(force);
     if (!current()) return;
-    setObsidianLink(ob, file, title);
+    const resolvedTitle = title ? (dataset.resolveNoteHeading?.(file, title) || title) : "";
+    setObsidianLink(ob, file, resolvedTitle);
     const retry = () => load(true);
     if (!health.available) {
       body.replaceChildren(offline(retry, true));
@@ -429,7 +431,12 @@ export function mountNotesPane(host, { question, dataset, initialTopic = "" }) {
         return;
       }
       const headings = renderDocument(body, full ? doc.content : doc.markdown, file, dataset);
-      if (full && title) reveal(locate(headings, { section: headingSlug(title) }), body);
+      if (!full && doc.title) setObsidianLink(ob, file, doc.title);
+      if (full && title) {
+        const matched = locate(headings, { section: headingSlug(title) });
+        if (matched?.title) setObsidianLink(ob, file, matched.title);
+        reveal(matched, body);
+      }
       if (!full && doc.truncated) body.append(el("p", "sub", "本节较长，切换至整章原文可继续阅读。"));
     } catch {
       if (current()) body.replaceChildren(offline(retry, true, "无法读取这篇笔记，请确认本机服务与文件名。"));

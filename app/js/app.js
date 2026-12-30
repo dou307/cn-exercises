@@ -1721,7 +1721,7 @@ function buildObsidianMarkdownExport(dataset) {
       if (wrongIds.has(q.id)) tags.push("错题");
       if (store.isStarred(q.id)) tags.push("收藏");
       lines.push(`### ${q.sourceLabel}（${q.id}）${tags.length ? ` · ${tags.join(" / ")}` : ""}`);
-      if (q.primaryTopic) lines.push(`- 对应笔记：[[${ch.noteName}#${q.primaryTopic}]]`);
+      if (q.primaryTopic) lines.push(`- 对应笔记：[[${ch.noteName}#${q.noteHeadingAnchor || q.primaryTopic}]]`);
       lines.push(`- 题干：${q.stemText}`);
       if (q.isAuto && q.answer) lines.push(`- 参考答案：${q.answer}`);
       if (q.review?.answerLabel) lines.push(`- 复核结论：${q.review.answerLabel}`);

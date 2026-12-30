@@ -109,7 +109,13 @@ def main() -> None:
             assert (ROOT / "app" / src).exists(), f"missing image {src}"
 
     notes = load(ROOT / "data/notes.json")
-    headings = {int(n["chapter"]): {h.lstrip("# ").strip() for h in n["headings"]} for n in notes}
+    headings = {
+        int(n["chapter"]): {
+            re.sub(r"^(?:🔥|🟡)\s+", "", h.lstrip("# ").strip())
+            for h in n["headings"]
+        }
+        for n in notes
+    }
     assert all("path" not in n for n in notes), "notes.json contains path"
     anchor_rows = []
     anchor_rows.extend((m["questionId"], m["primaryNoteChapter"], m["primaryTopic"]) for m in mappings)

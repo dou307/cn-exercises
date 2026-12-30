@@ -155,7 +155,10 @@ def build_zju(write: bool = True) -> dict:
 
         note_ch = int(item["noteChapter"])
         assert note_ch in note_by_ch, f"invalid noteChapter {note_ch} on {qid}"
-        headings = {h.lstrip("# ").strip() for h in note_by_ch[note_ch]["headings"]}
+        headings = {
+            re.sub(r"^(?:🔥|🟡)\s+", "", h.lstrip("# ").strip())
+            for h in note_by_ch[note_ch]["headings"]
+        }
         topic = item["primaryTopic"].strip()
         assert topic in headings, f"unknown note heading {topic!r} in ch{note_ch} for {qid}"
 

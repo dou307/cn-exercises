@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -206,7 +207,15 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertTrue(archived_ids.isdisjoint({q["id"] for q in live}))
         notes = json.loads((ROOT / "data" / "notes.json").read_text(encoding="utf-8"))
         self.assertTrue(all("path" not in note for note in notes))
-        headings = {note["chapter"]: {h.lstrip("# ").strip() for h in note["headings"]} for note in notes}
+        headings = {
+            note["chapter"]: {
+                re.sub(r"^(?:🔥|🟡)\s+", "", h.lstrip("# ").strip())
+                for h in note["headings"]
+            }
+            for note in notes
+        }
+        self.assertTrue(any(" 🔥 " in h for note in notes for h in note["headings"]))
+        self.assertTrue(any(" 🟡 " in h for note in notes for h in note["headings"]))
         mappings = json.loads((ROOT / "data" / "mappings.json").read_text(encoding="utf-8"))
         reviews = json.loads((ROOT / "data" / "reviews" / "all.json").read_text(encoding="utf-8"))
         for row in mappings:
