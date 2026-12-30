@@ -588,7 +588,7 @@ export function renderPlanPage(container, dataset) {
           el("h1", { text: "计算机网络冲刺路线图" }),
           el("p", {
             class: "sub",
-            text: `目标完成日 ${countdown.targetFinishDate}（剩 ${countdown.daysToTarget} 天） · 期末周 ${countdown.finalsStartDate} · 考试日 ${countdown.examDate}（剩 ${countdown.daysToExam} 天）`,
+            text: `目标完成日 ${countdown.targetFinishDate}（剩 ${countdown.daysToTarget} 天） · 期末周 ${countdown.finalsStartDate} · 考试日 ${countdown.examDate}${countdown.examDate === "2027-01-11" ? " 10:30–12:30" : ""}（剩 ${countdown.daysToExam} 天）`,
           }),
         ]),
         el("button", { type: "button", class: "btn small ghost", id: "planDateToggle", text: "⚙ 调整考试日期" }),

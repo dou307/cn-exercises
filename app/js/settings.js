@@ -24,6 +24,8 @@ const DEFAULT_LOCAL_AI_BASE = "http://127.0.0.1:8766/api/ai";
 const DEFAULT_NOTES_BASE = "/api/notes";
 const DEFAULT_LOCAL_NOTES_BASE = "http://127.0.0.1:8766/api/notes";
 const DEFAULT_AI_MODEL = "auto/gpt-6-luna";
+const DEFAULT_EXAM_DATE = "2027-01-11";
+const LEGACY_BUGGY_EXAM_DATE = "2027-01-15";
 
 let current = {};
 let token = "";
@@ -93,6 +95,14 @@ export function loadSettings() {
     token = readSecret(TOKEN_KEY);
   }
 
+  if (!current.examDateMigratedV2) {
+    if (current.examDate === LEGACY_BUGGY_EXAM_DATE) {
+      current.examDate = DEFAULT_EXAM_DATE;
+    }
+    current.examDateMigratedV2 = true;
+    dirty = true;
+  }
+
   if (!current.syncRepo) current.syncRepo = DEFAULT_SYNC_REPO;
   if (dirty) {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(current)); } catch {}
@@ -145,7 +155,7 @@ export function getPrefs() {
     notesFontSize: ["sm", "md", "lg"].includes(current.notesFontSize) ? current.notesFontSize : "md",
     targetFinishDate: validDateOr(current.targetFinishDate, "2027-01-05"),
     finalsStartDate: validDateOr(current.finalsStartDate, "2027-01-08"),
-    examDate: validDateOr(current.examDate, "2027-01-15"),
+    examDate: validDateOr(current.examDate, DEFAULT_EXAM_DATE),
   };
 }
 
