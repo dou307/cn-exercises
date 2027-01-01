@@ -103,10 +103,11 @@ function questionBody(q, selected, onPick) {
     source.innerHTML = q.answerHtml || "暂无解析";
     explain.append(node("h4", "", "参考解析"), source);
     const review = q.review;
-    if (review && (review.status !== "verified" || review.recheckId)) {
-      const box = node("div", `review-box${review.status === "qualified" ? " is-warn" : ""}`);
-      box.append(node("h4", "", "审核提示"));
-      if (review.answerLabel) box.append(node("div", "answer-line", `复核答案：${review.answerLabel}`));
+    if (review && review.status !== "verified") {
+      const box = node("div", "review-box is-warn");
+      const labels = { qualified: "注意前提", corrected: "已勘误 · 自评", disputed: "答案有争议 · 不计分" };
+      box.append(node("h4", "", labels[review.status] || "答题提示"));
+      if (review.answerLabel) box.append(node("div", "answer-line", `参考结论：${review.answerLabel}`));
       if (review.conclusion) box.append(node("p", "", review.conclusion));
       explain.append(box);
     }

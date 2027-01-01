@@ -331,53 +331,36 @@ export function createCustomQueue(title, questionIds, { blind = false, mode = "c
   return queueHash({ mode, run, i: String(index) });
 }
 
-/* ---------- 题目解析、CN 审核结论与收藏知识点渲染 ---------- */
+/* ---------- 题目解析与收藏知识点渲染 ---------- */
 
 function buildAnswerPanel(q, { onSelfRight, onSelfWrong, onSelfChange, answered, signal }) {
   const panel = el("div", { class: "explain" });
   const rv = q.review;
-  const isRechecked = Boolean(rv?.recheckId);
+  const needsReviewHint = Boolean(rv && rv.status !== "verified");
 
   function buildReviewBox() {
-    if (!rv) {
-      return el("p", { class: "qmeta", text: "本题尚未独立审核；判分仅按来源答案。" });
-    }
     const labelMap = {
-      verified: isRechecked ? "复核确认" : "结论成立",
-      qualified: "附前提 / 解析提示",
+      qualified: "注意前提",
       corrected: "已勘误 · 自评",
       disputed: "答案有争议 · 不计分",
     };
-    const isWarn = rv.status === "disputed" || rv.status === "corrected" || rv.status === "qualified";
-    const box = el("div", { class: `review-box${isWarn ? " is-warn" : ""}` });
+    const box = el("div", { class: "review-box is-warn" });
     box.appendChild(
       el("h4", {
-        text: `审核结论：${labelMap[rv.status] || rv.status}${isRechecked ? ` · ${rv.reviewedAt}` : ""}`,
+        text: labelMap[rv.status] || "答题提示",
       })
     );
     if (rv.answerLabel) {
-      box.appendChild(el("div", { class: "answer-line", text: `复核答案：${rv.answerLabel}` }));
+      box.appendChild(el("div", { class: "answer-line", text: `参考结论：${rv.answerLabel}` }));
     }
     if (rv.conclusion) {
       box.appendChild(el("p", { style: "margin:0", text: rv.conclusion }));
-    }
-    if (rv.references?.length) {
-      const refs = el("div", { class: "review-refs" });
-      refs.appendChild(el("span", { class: "qmeta", style: "margin:0", text: "核查依据：" }));
-      for (const ref of rv.references) {
-        if (/^https?:\/\//i.test(ref.url)) {
-          refs.appendChild(
-            el("a", { href: ref.url, target: "_blank", rel: "noopener noreferrer", text: `${ref.title} ↗` })
-          );
-        }
-      }
-      box.appendChild(refs);
     }
     return box;
   }
 
   const answerTitle = q.isSupplement ? "本站原创参考答案与解析" : "原来源答案与解析";
-  if (isRechecked) {
+  if (needsReviewHint) {
     panel.appendChild(buildReviewBox());
     const fold = el("details", { class: "source-answer-fold" }, [
       el("summary", { text: "对照原来源答案与解析（保留原文）" }),
@@ -387,9 +370,6 @@ function buildAnswerPanel(q, { onSelfRight, onSelfWrong, onSelfChange, answered,
   } else {
     panel.appendChild(el("h4", { style: "margin:0 0 8px", text: answerTitle }));
     panel.appendChild(el("div", { html: q.answerHtml || "<p>来源无可提取答案。</p>" }));
-    if (rv && rv.status !== "verified") {
-      panel.appendChild(buildReviewBox());
-    }
   }
   if (q.examTip) {
     const tip = el("div", { class: "exam-tip" });
