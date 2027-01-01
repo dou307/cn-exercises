@@ -4,6 +4,8 @@
  */
 
 import * as store from "./store.js";
+import { getQuestionTier } from "./tiers.js";
+import { uniquePractice } from "./catalog.js";
 import { getPrefs, saveSettings, isValidIsoDate, storageKey } from "./settings.js";
 import { notesHash, queueHash, examHash, chapterHash } from "./router.js";
 import { checkNotesHealth, getNoteFile, noteAssetUrl } from "./notes-client.js";
@@ -12,6 +14,7 @@ import { renderMath } from "./math.js";
 import { showToast } from "./toast.js";
 
 const MS_PER_DAY = 86400000;
+export const CHAPTER_QUIZ_LIMIT = 15;
 const EBBINGHAUS_KEY = storageKey("ebbinghaus:v1");
 const INTERVAL_DAYS = [1, 3, 7, 14];
 
@@ -45,7 +48,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 高频大头",
     suggestedDays: 4.5,
     daySlot: "Day 4–8",
-    focusTip: "全库第二大章！主攻 CRC 模 2 除法、停等/GBN/SR 滑动窗口（记住 Wₜ + Wᵣ ≤ 2ⁿ 与信道利用率）、CSMA/CD 争用期与最短帧长 64B、以太网交换机自学习、STP 三步选举与 802.11 CSMA/CA。",
+    focusTip: "主攻 CRC 模 2 除法、停等/GBN/SR 滑动窗口（记住 Wₜ + Wᵣ ≤ 2ⁿ 与信道利用率）、CSMA/CD 争用期与最短帧长 64B、以太网交换机自学习、STP 三步选举与 802.11 CSMA/CA。",
   },
   4: {
     phaseId: "phase-3",
@@ -53,7 +56,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★★★ 分值最大头",
     suggestedDays: 5.5,
     daySlot: "Day 9–14",
-    focusTip: "全库题量第一！必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别、NAT、ICMP 与 SDN 广义转发。",
+    focusTip: "必须练熟 CIDR 子网划分与路由聚合、最长前缀匹配、IPv4 分片（总长度/MF/片偏移 8B 单位）、ARP 封装过程、RIP/OSPF/BGP 协议区别、NAT、ICMP 与 SDN 广义转发。",
   },
   5: {
     phaseId: "phase-3",
@@ -77,7 +80,7 @@ export const CHAPTER_GUIDES = {
     weightLabel: "★★★ 补充必看",
     suggestedDays: 1,
     daySlot: "Day 20",
-    focusTip: "对应本地笔记第 7 章（含浙大真题与原创补充）：区分被动/主动攻击、对称加密 vs 公钥加密（RSA 机密性与数字签名先签后加密顺序！）、CA 数字证书、SSL/TLS、PGP 与 IPSec。",
+    focusTip: "结合第 7 章笔记和浙大题，区分被动/主动攻击、对称加密 vs 公钥加密（RSA 机密性与数字签名先签后加密顺序！）、CA 数字证书、SSL/TLS、PGP 与 IPSec。",
   },
 };
 
@@ -180,14 +183,17 @@ export function recordReviewOutcome(questionId, correct, { attemptCount, isToggl
   }
 }
 
-export function getDueReviewItems(dataset) {
-  if (!dataset) return [];
+// 在按作答状态拆队列前固定每组代表题，保证分母里的每一题都能从冲刺入口练到。
+export function sprintQuestions(questions) {
+  return uniquePractice(questions.filter(q => !q.disputed && getQuestionTier(q) === 1));
+}
+
+export function getDueReviewItems(dataset, questions = sprintQuestions(dataset?.questions || [])) {
   const map = readEbbinghausMap();
   const now = Date.now();
   const due = [];
 
-  for (const q of dataset.questions) {
-    if (q.disputed) continue;
+  for (const q of questions) {
     const st = store.getStatus(q);
     if (st === "wrong") {
       due.push({ question: q, priority: 0, reason: "当前错题", dueAt: 0 });
@@ -239,8 +245,7 @@ export function getSprintCountdown() {
   };
 }
 
-export function getChapterProgress(chapter) {
-  const scorable = chapter.questions.filter((q) => !q.disputed);
+export function getChapterProgress(chapter, scorable = chapter.questions.filter(q => !q.disputed && !q.unavailable)) {
   let covered = 0;
   let mastered = 0;
   let wrong = 0;
@@ -253,7 +258,7 @@ export function getChapterProgress(chapter) {
       covered += 1;
       if (st === "correct") mastered += 1;
       else wrong += 1;
-      if (q.isAuto) {
+      if (q.isAuto && q.kind === "choice") {
         autoAnswered += 1;
         if (st === "correct") autoCorrect += 1;
       }
@@ -286,38 +291,36 @@ export function computeSprintSummary(dataset) {
   const countdown = getSprintCountdown();
   const prefs = getPrefs();
   const todayKey = store.localDateKey();
-  const dailyMap = store.getDailyActivity();
+  const questions = sprintQuestions(dataset.questions);
 
-  let totalScorable = 0;
+  const totalScorable = questions.length;
   let totalCovered = 0;
   let totalMastered = 0;
   let totalWrong = 0;
   let todayNewCount = 0;
+  let todayCount = 0;
 
   const chapterStats = dataset.chapters.map((ch) => {
-    const prog = getChapterProgress(ch);
-    totalScorable += prog.total;
+    const pool = questions.filter(q => q.noteChapter === ch.id);
+    const prog = getChapterProgress(ch, pool);
     totalCovered += prog.covered;
     totalMastered += prog.mastered;
     totalWrong += prog.wrong;
 
-    for (const q of ch.questions) {
-      if (q.disputed) continue;
-      const st = store.getStatus(q);
-      if (st !== "correct" && st !== "wrong") continue;
-      const all = store.getAllRecords(q.id);
-      const firstValid = all.find(
-        (r) =>
-          r.hash === q.hash &&
-          (q.effectiveScoring === "self" ? /^self-(right|wrong)$/.test(r.answer) : /^[A-D]$/.test(r.answer)) &&
-          (!q.corrected || r.reviewVersion === q.review?.recheckId)
-      );
-      if (firstValid && store.localDateKey(new Date(firstValid.at)) === todayKey) {
-        todayNewCount += 1;
+    // 全站 dailyActivity 无法区分梯队。新覆盖只算首次有效作答，保温按有效作答次数计。
+    for (const q of pool) {
+      let first = true;
+      for (const record of store.getAllRecords(q.id)) {
+        if (!window.CNState.currentRecord(q, q.review, [record])) continue;
+        if (store.localDateKey(new Date(record.at)) === todayKey) {
+          todayCount++;
+          if (first) todayNewCount++;
+        }
+        first = false;
       }
     }
-    return { chapter: ch, ...prog, guide: getChapterGuide(ch.id) };
-  });
+    return { chapter: ch, ...prog, quizSize: chapterQuizSize(pool), guide: getChapterGuide(ch.id) };
+  }).filter(c => c.total > 0);
 
   // 日初剩余量：今天多刷的新题不会导致今日目标缩水
   const startOfDayCovered = Math.max(0, totalCovered - todayNewCount);
@@ -325,16 +328,15 @@ export function computeSprintSummary(dataset) {
   const remainingDays = Math.max(1, countdown.daysToTarget + 1);
   const isMaintenance = startOfDayCoreRemaining === 0;
   const dailyTarget = isMaintenance
-    ? prefs.dailyGoal
+    ? Math.min(prefs.dailyGoal, totalScorable)
     : Math.max(1, Math.ceil(startOfDayCoreRemaining / remainingDays));
 
-  let todayCount = dailyMap[todayKey] || 0;
-  if (!todayCount && todayNewCount > 0) todayCount = todayNewCount;
-
   const todayDone = isMaintenance ? todayCount : todayNewCount;
-  const dueItems = getDueReviewItems(dataset);
+  const dueItems = getDueReviewItems(dataset, questions);
   const passedChapters = chapterStats.filter((c) => c.passed).length;
-  const currentChapterStat = chapterStats.find((c) => !c.passed) || chapterStats[chapterStats.length - 1];
+  // 过关只要求 75%，所有章节都过关后仍可能有主线新题。
+  const currentChapterStat = chapterStats.find(c => !c.passed && c.unanswered)
+    || chapterStats.find(c => c.unanswered) || chapterStats.find(c => !c.passed) || chapterStats.at(-1);
   const lagging = !isMaintenance && dailyTarget > Math.max(prefs.dailyGoal * 1.4, 48);
 
   return {
@@ -358,14 +360,19 @@ export function computeSprintSummary(dataset) {
 }
 
 export function getBeginnerChapterQueue(chapter) {
-  const scorable = chapter.questions.filter((q) => !q.disputed);
-  const todoAuto = scorable.filter((q) => q.isAuto && store.getStatus(q) === "unanswered");
-  const wrongAuto = scorable.filter((q) => q.isAuto && store.getStatus(q) === "wrong");
-  const todoSelf = scorable.filter((q) => !q.isAuto && store.getStatus(q) === "unanswered");
-  const wrongSelf = scorable.filter((q) => !q.isAuto && store.getStatus(q) === "wrong");
-  const rest = scorable.filter((q) => store.getStatus(q) === "correct");
-  const ordered = [...todoAuto, ...wrongAuto, ...todoSelf, ...wrongSelf];
-  return ordered.length ? ordered : rest;
+  const pool = sprintQuestions(chapter.questions);
+  const auto = { unanswered: [], wrong: [] };
+  const self = { unanswered: [], wrong: [] };
+  for (const q of pool) {
+    const group = q.isAuto ? auto : self;
+    group[store.getStatus(q)]?.push(q);
+  }
+  const ordered = [...auto.unanswered, ...auto.wrong, ...self.unanswered, ...self.wrong];
+  return ordered.length ? ordered : pool;
+}
+
+function chapterQuizSize(pool) {
+  return Math.min(CHAPTER_QUIZ_LIMIT, pool.filter(q => q.isAuto).length);
 }
 
 /* ---------- 首页精简冲刺三件事横幅 ---------- */
@@ -378,17 +385,18 @@ export function buildHomeSprintBanner(dataset) {
   const card = el("section", { class: "card sprint-banner" });
   const top = el("div", { class: "sprint-banner-top" }, [
     el("div", { class: "sprint-banner-title-wrap" }, [
-      el("h2", { class: "sprint-banner-title", text: "今日冲刺" }),
+      el("h2", { class: "sprint-banner-title", text: "今日冲刺 · 第一梯队" }),
       el("span", {
         class: "sprint-meta-text",
         text: summary.isMaintenance
           ? `主线已全覆盖 · 今日保温 ${summary.todayDone}/${summary.dailyTarget} 题`
-          : `今日新覆盖 ${summary.todayDone}/${summary.dailyTarget} 题 · 已过关 ${summary.passedChapters}/7 章`,
+          : `今日新覆盖 ${summary.todayDone}/${summary.dailyTarget} 题 · 已过关 ${summary.passedChapters}/${summary.chapterStats.length} 章`,
       }),
     ]),
     el("a", { href: "#/plan", class: "btn small ghost", text: "完整路线图 →" }),
   ]);
   card.appendChild(top);
+  if (!cur) return card;
 
   if (summary.lagging) {
     card.appendChild(
@@ -405,7 +413,7 @@ export function buildHomeSprintBanner(dataset) {
   const box1 = el("div", { class: `sprint-task-box${cur.studied ? " is-done" : ""}` }, [
     el("span", { class: "sprint-task-step", text: "01 学笔记" }),
     el("div", { class: "sprint-task-name", text: `第 ${cur.chapter.id} 章 · ${cur.chapter.titleZh}` }),
-    el("div", { class: "sprint-task-sub", text: `${cur.guide.weightLabel} · ${cur.chapter.topics.length} 个核心考点` }),
+    el("div", { class: "sprint-task-sub", text: cur.guide.weightLabel }),
     el("div", { class: "sprint-task-actions" }, [
       el("a", { href: notesHash(cur.chapter.id), class: "btn small obsidian-btn", text: "看本章笔记" }),
     ]),
@@ -422,7 +430,7 @@ export function buildHomeSprintBanner(dataset) {
     el("div", {
       class: "sprint-task-sub",
       text: summary.isMaintenance
-        ? "全部可计分题已覆盖，保持手感和限时节奏"
+        ? "第一梯队已覆盖，保持手感和限时节奏"
         : `本章未做 ${cur.unanswered} 题 · 掌握 ${cur.mastered}/${cur.total}`,
     }),
     el("div", { class: "sprint-task-actions" }, [
@@ -444,8 +452,8 @@ export function buildHomeSprintBanner(dataset) {
     el("div", { class: "sprint-task-actions" }, [
       dueCount
         ? el("a", { href: queueHash({ mode: "due", fresh: "1" }), class: "btn small bad-soft-btn", text: "去盲答复习" })
-        : el("a", { href: examHash({ ch: cur.chapter.id, preset: "chapter" }), class: "btn small", text: "本章过关小测" }),
-    ]),
+        : cur.quizSize && el("a", { href: examHash({ ch: cur.chapter.id, preset: "chapter" }), class: "btn small", text: "本章过关小测" }),
+    ].filter(Boolean)),
   ]);
 
   grid.append(box1, box2, box3);
@@ -484,21 +492,22 @@ function extractQuickPreviewMarkdown(rawMd) {
 
 export function buildChapterLearnCard(chapter, signal) {
   const guide = getChapterGuide(chapter.id);
-  const prog = getChapterProgress(chapter);
-  const quizSize = Math.min(15, chapter.autoCount);
+  const pool = sprintQuestions(chapter.questions);
+  const prog = getChapterProgress(chapter, pool);
+  const quizSize = chapterQuizSize(pool);
 
   const card = el("section", { class: "card chapter-guide-card" });
   const top = el("div", { class: "chapter-guide-top" }, [
     el("div", { class: "badges" }, [
       el("span", { class: `chapter-weight-tag${guide.weight >= 5 ? " is-hot" : ""}`, text: guide.weightLabel }),
       el("span", { class: "badge", text: `建议 ${guide.daySlot}` }),
-      prog.passed ? el("span", { class: "badge ok", text: "✓ 已过关" }) : null,
+      prog.passed ? el("span", { class: "badge ok", text: "✓ 第一梯队已过关" }) : null,
     ].filter(Boolean)),
     el("div", { class: "actions", style: "margin-top:0" }, [
-      el("a", {
+      pool.length && el("a", {
         href: queueHash({ mode: "beginner", ch: chapter.id, fresh: "1" }),
         class: "btn small primary",
-        text: "🎓 由浅入深刷",
+        text: "🎓 刷第一梯队",
       }),
       quizSize > 0
         ? el("a", {
@@ -631,12 +640,12 @@ export function renderPlanPage(container, dataset) {
         el("span", { text: summary.isMaintenance ? "今日保温题量" : "今日新覆盖目标" }),
       ]),
       el("div", { class: "plan-kpi is-ok" }, [
-        el("b", { text: `${summary.passedChapters} / 7` }),
+        el("b", { text: `${summary.passedChapters} / ${summary.chapterStats.length}` }),
         el("span", { text: "已过关章节" }),
       ]),
       el("div", { class: "plan-kpi is-obsidian" }, [
         el("b", { text: `${summary.totalCovered} / ${summary.totalScorable}` }),
-        el("span", { text: "可计分题已覆盖" }),
+        el("span", { text: "第一梯队已覆盖" }),
       ]),
       el("div", { class: `plan-kpi${dueCount > 0 ? " is-warn" : ""}` }, [
         el("b", { text: String(dueCount) }),
@@ -645,17 +654,13 @@ export function renderPlanPage(container, dataset) {
     ]);
     hero.appendChild(kpis);
 
-    const totalQuestions = dataset.questions.length;
-    const totalDisputed = dataset.questions.filter((q) => q.disputed).length;
-    const totalCorrected = dataset.questions.filter((q) => q.corrected).length;
-    const zjuCount = (dataset.zjuQuestions || []).length;
     const overallPct = summary.totalScorable ? Math.round((summary.totalCovered / summary.totalScorable) * 100) : 0;
     const masterPct = summary.totalScorable ? Math.round((summary.totalMastered / summary.totalScorable) * 100) : 0;
     const wrongPct = summary.totalScorable ? Math.round((summary.totalWrong / summary.totalScorable) * 100) : 0;
     const overallWrap = el("div", { class: "plan-overall-prog" }, [
       el("div", { class: "plan-overall-meta" }, [
         el("span", { text: `总进度：覆盖 ${overallPct}% · 掌握 ${masterPct}%` }),
-        el("span", { class: "sprint-meta-text", text: `全库 ${totalQuestions} 题 · ${summary.totalScorable} 可计分题（${totalDisputed} 争议题不计入分母）` }),
+        el("span", { class: "sprint-meta-text", text: "第一梯队 · 浙大题与第 3–5 章 408 题" }),
       ]),
       el("div", { class: "dual-bar is-tall" }, [
         el("i", { class: "bar-ok", style: `width:${masterPct}%` }),
@@ -663,6 +668,11 @@ export function renderPlanPage(container, dataset) {
       ]),
     ]);
     hero.appendChild(overallWrap);
+    if (!cur) {
+      hero.appendChild(el("p", { class: "sub", text: "第一梯队暂无可练题目" }));
+      container.appendChild(hero);
+      return;
+    }
 
     // 单行主次不重复行动按钮
     const heroActions = el("div", { class: "actions plan-hero-actions" });
@@ -696,7 +706,7 @@ export function renderPlanPage(container, dataset) {
       el("summary", { text: "通关与计分标准" }),
       el("p", {
         class: "plan-ch-tip",
-        text: `单章过关须同时满足：可计分题覆盖 ≥ 75%、整体掌握率 ≥ 75% 且已做单选正确率 ≥ 75%。全库 ${totalQuestions} 题（含第 7 章 24 道原创补充与浙大计院 ${zjuCount} 题），共 ${summary.totalScorable} 道可计分题，其中 ${totalDisputed} 道争议题不计分，${totalCorrected} 道已勘误题须按复核结论自评。`,
+        text: "主线按第一梯队去重，排除争议和材料不全的题。过关要求覆盖率、掌握率及已答单选正确率均达 75%。",
       }),
     ]);
     hero.appendChild(ruleFold);
@@ -716,7 +726,7 @@ export function renderPlanPage(container, dataset) {
       for (const chId of phase.chapters) {
         const st = statByCh.get(chId);
         if (!st) continue;
-        const isCurrent = cur.chapter.id === chId && !st.passed;
+        const isCurrent = cur.chapter.id === chId && st.unanswered > 0;
         const item = el("div", {
           class: `plan-chapter-item${isCurrent ? " is-current" : ""}${st.passed ? " is-passed" : ""}`,
         });
@@ -758,7 +768,7 @@ export function renderPlanPage(container, dataset) {
           ])
         );
 
-        const quizSize = Math.min(15, st.chapter.autoCount);
+        const quizSize = st.quizSize;
         const foot = el("div", { class: "plan-ch-foot" }, [
           el("div", { class: "actions", style: "margin-top:0" }, [
             el("a", { href: notesHash(chId), class: "btn small obsidian-ghost", text: "看笔记" }),

@@ -1,4 +1,6 @@
 /** CN 题库、审核结论、笔记章节与考点映射统一加载器（只读，不修改底层数据）。 */
+import { completeStem, questionKind, questionPreview, topicLabel, uniquePractice } from "./catalog.js";
+import { review } from "./catalog-review.js";
 
 export const CHAPTER_META = [
   { id: 1, titleZh: "概述", titleEn: "Introduction & Performance", noteFile: "1-概述.md", stage: "foundation" },
@@ -154,7 +156,9 @@ export async function loadDataset() {
       return sectionTitleCache.get(sec);
     };
 
-    const questions = allRawQuestions.map((raw) => {
+    const questions = allRawQuestions.map((source) => {
+      const edit = review[source.id];
+      const raw = edit?.topic ? { ...source, noteChapter: edit.chapter } : source;
       const rv = reviewById.get(raw.id);
       const validReview = rv && rv.sourceContentHash === raw.hash ? rv : null;
       const mp = mappingById.get(raw.id) || null;
@@ -165,13 +169,14 @@ export async function loadDataset() {
       const disputed = reviewStatus === "disputed";
       const corrected = reviewStatus === "corrected";
       const isAuto = effectiveScoring === "auto" && !disputed;
-      const primaryTopic = mp?.primaryTopic || validReview?.noteHeading || "";
-      const candidates = Array.isArray(mp?.topicCandidates) ? mp.topicCandidates : [];
+      const primaryTopic = edit?.topic || mp?.primaryTopic || validReview?.noteHeading || "";
+      const groupTitle = edit?.group || topicLabel(raw.noteChapter, primaryTopic);
+      const candidates = !edit?.topic && Array.isArray(mp?.topicCandidates) ? mp.topicCandidates : [];
       const topicTitles = [...new Set([primaryTopic, ...candidates].filter(Boolean))];
       const topicKeys = topicTitles.map((t) => getTopicKey(raw.noteChapter, t));
       const rawOverlay = enEntries[raw.id];
       const hasValidEn = Boolean(rawOverlay && rawOverlay.sourceHash === raw.hash && rawOverlay.stemHtml);
-      const effectiveStemHtml = hasValidEn ? rawOverlay.stemHtml : raw.stemHtml;
+      const effectiveStemHtml = completeStem(raw.id, hasValidEn ? rawOverlay.stemHtml : raw.stemHtml);
       const effectiveOptionsHtml = hasValidEn && Array.isArray(rawOverlay.optionsHtml) ? rawOverlay.optionsHtml : raw.optionsHtml;
       const stemText = htmlToPlain(effectiveStemHtml);
       const options = isAuto ? parseChoiceOptions(effectiveOptionsHtml) : [];
@@ -192,6 +197,10 @@ export async function loadDataset() {
 
       return {
         ...raw,
+        kind: edit?.kind || questionKind(raw, options),
+        groupTitle,
+        preview: questionPreview(raw.id, stemText),
+        unavailable: Boolean(edit?.unavailable),
         stemHtml: effectiveStemHtml,
         optionsHtml: effectiveOptionsHtml,
         review: validReview,
@@ -216,7 +225,7 @@ export async function loadDataset() {
         topicKeys,
         stemText,
         options,
-        searchHaystack: `${raw.id} ${bankId} ${bankTitle} ${raw.sourceLabel} ${raw.sourceHeading} ${secTitle} ${primaryTopic} ${topicTitles.join(" ")} ${stemText} ${optionsPlain} ${origSearchPlain}`.toLowerCase(),
+        searchHaystack: `${raw.id} ${bankId} ${bankTitle} ${raw.sourceLabel} ${raw.sourceHeading} ${secTitle} ${groupTitle} ${topicTitles.join(" ")} ${stemText} ${optionsPlain} ${origSearchPlain}`.toLowerCase(),
       };
     });
 
@@ -277,13 +286,17 @@ export async function loadDataset() {
       }
     }
 
+    for (const topic of topicMap.values()) {
+      topic.questionIds = uniquePractice(topic.questionIds.map(id => byId.get(id))).map(q => q.id);
+      if (!topic.questionIds.length) topicMap.delete(topic.key);
+    }
     const chapters = CHAPTER_META.map((ch) => {
       const note = noteByChapter.get(ch.id);
       const chCoreQuestions = coreQuestions.filter((q) => q.noteChapter === ch.id);
       const chZjuQuestions = zjuQuestions.filter((q) => q.noteChapter === ch.id);
       // 底层对象与 ID 全局唯一：各章直接汇入本章归属的浙大计院题，与浙大专区共享同一份作答状态。
       const chQuestions = [...chCoreQuestions, ...chZjuQuestions];
-      const scorable = chQuestions.filter((q) => !q.disputed);
+      const scorable = chQuestions.filter((q) => !q.disputed && !q.unavailable);
       const autoQuestions = chQuestions.filter((q) => q.isAuto);
       const disputedCount = chQuestions.filter((q) => q.disputed).length;
       const correctedCount = chQuestions.filter((q) => q.corrected).length;
@@ -308,7 +321,7 @@ export async function loadDataset() {
 
     const zjuBanks = rawZjuBanks.map((bank) => {
       const bQuestions = zjuQuestions.filter((q) => q.bankId === bank.id);
-      const scorable = bQuestions.filter((q) => !q.disputed);
+      const scorable = bQuestions.filter((q) => !q.disputed && !q.unavailable);
       const autoQuestions = bQuestions.filter((q) => q.isAuto);
       const disputedCount = bQuestions.filter((q) => q.disputed).length;
       const secMap = new Map();

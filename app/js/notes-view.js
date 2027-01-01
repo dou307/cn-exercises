@@ -220,7 +220,7 @@ function attachTopic(heading, topic, dataset) {
       const a = link("", questionHash(q.id), "qitem note-topic-question");
       const symbol = el("span", `status-sym is-${st}`, statusSymbol(st));
       symbol.title = statusLabel(st);
-      a.append(symbol, el("span", "txt", `${q.sourceLabel || q.id} · ${q.stemText}`));
+      a.append(symbol, el("span", "txt", `${q.sourceLabel || q.id} · ${q.preview || q.stemText}`));
       drawer.append(a);
     }
   }

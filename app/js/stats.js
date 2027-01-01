@@ -247,7 +247,7 @@ function zjuBankCard(dataset) {
     list
   );
   for (const bank of banks) {
-    const scorable = bank.questions.filter(q => !q.disputed);
+    const scorable = bank.questions.filter(q => !q.disputed && !q.unavailable);
     let mastered = 0, wrong = 0;
     for (const q of scorable) {
       const st = store.getStatus(q);
@@ -275,7 +275,7 @@ export function renderStats(container, route, dataset) {
     const rows = dataset.chapters.map(chapter => ({ chapter, ...getChapterProgress(chapter) }));
     let totalCovered = 0, totalMastered = 0, totalWrong = 0, totalAutoAns = 0, totalAutoRight = 0;
     for (const q of dataset.questions) {
-      if (q.disputed) continue;
+      if (q.disputed || q.unavailable) continue;
       const st = store.getStatus(q);
       if (st === "correct" || st === "wrong") {
         totalCovered++;
@@ -293,7 +293,7 @@ export function renderStats(container, route, dataset) {
     const metrics = hero.querySelector(".stats-metrics-grid");
     for (const [label, value, tone] of [
       ["已作答", totalCovered], ["答对", totalMastered, "ok"], ["答错", totalWrong, "bad"],
-      ["单选正确率", percent(totalAutoRight, totalAutoAns), "accent"],
+      ["客观题正确率", percent(totalAutoRight, totalAutoAns), "accent"],
       ["收藏数", store.starredQuestions().length], ["连续学习天", streak(counts, today)],
     ]) {
       const box = element("div", tone ? `stat is-${tone}` : "stat");

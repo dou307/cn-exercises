@@ -16,7 +16,7 @@ function groupsFor(dataset, query) {
     { title: "模拟考试", href: "#/exam" },
     { title: "学习统计", href: "#/stats" },
   ];
-  if (last) shortcuts.unshift({ title: "继续上次题目", detail: last.stemText, href: questionHash(last.id) });
+  if (last) shortcuts.unshift({ title: "继续上次题目", detail: last.preview || last.stemText, href: questionHash(last.id) });
   else if (!query) shortcuts.unshift({ title: "继续上次题目", detail: "暂无做题记录", disabled: true });
   const actions = [
     { title: "切换深浅主题", keywords: "外观 深色 浅色 暗色 亮色 夜间", action: "toggle-theme" },
@@ -51,7 +51,7 @@ function groupsFor(dataset, query) {
   for (const q of dataset.questions) {
     if (!matches(q.searchHaystack)) continue;
     const prefix = q.isZjuBank ? `${q.bankTitle} · ${q.sourceLabel}` : `第${q.noteChapter}章 · ${q.sourceLabel}`;
-    questions.push({ title: q.stemText || q.id, detail: `${prefix} · ${statusLabel(getStatus(q))}`,
+    questions.push({ title: q.preview || q.stemText || q.id, detail: `${prefix} · ${statusLabel(getStatus(q))}`,
       href: questionHash(q.id) });
     if (questions.length === 8) break;
   }

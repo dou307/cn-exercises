@@ -1,11 +1,13 @@
 /**
  * CN 练习站双梯队结构化分层规则（纯函数，无 DOM/Storage 依赖）：
  * - 第一梯队 · 必刷主线：
- *   1) 浙大计院真题与题库（全 7 章，339 题）
- *   2) 重点章 408 必刷（Ch3 数据链路层 163 题、Ch4 网络层 177 题、Ch5 传输层 106 题）
+ *   1) 浙大计院真题与题库（全 7 章）
+ *   2) 重点章 408 必刷（数据链路层、网络层、传输层）
  * - 第二梯队 · 拓展加练池（独立计数，不混入第一梯队主线进度）：
- *   非重点章 408 常规与补充题（Ch1 概述 58 题、Ch2 物理层 50 题、Ch6 应用层 78 题、Ch7 补充题 24 题）
+ *   非重点章 408 常规与补充题（概述、物理层、应用层、网络安全）
  */
+
+import { uniquePractice } from "./catalog.js";
 
 export const TIER1_CORE_CHAPTERS = [3, 4, 5];
 export const TIER2_CORE_CHAPTERS = [1, 2, 6, 7];
@@ -24,17 +26,13 @@ export function getQuestionTier(q) {
 
 export function computePoolProgress(questions, getStatus) {
   const list = Array.isArray(questions) ? questions : [];
-  let scorableCount = 0;
+  const scorable = uniquePractice(list.filter(q => !q.disputed));
+  const scorableCount = scorable.length;
   let mastered = 0;
   let wrong = 0;
-  let disputed = 0;
+  const disputed = list.filter(q => q.disputed && !q.unavailable).length;
 
-  for (const q of list) {
-    if (q.disputed) {
-      disputed += 1;
-      continue;
-    }
-    scorableCount += 1;
+  for (const q of scorable) {
     const st = typeof getStatus === "function" ? getStatus(q) : "unanswered";
     if (st === "correct") mastered += 1;
     else if (st === "wrong") wrong += 1;

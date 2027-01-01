@@ -2,18 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const vm = require("node:vm");
-
-function loadTiersModule() {
-  const filePath = path.join(__dirname, "..", "app", "js", "tiers.js");
-  let source = fs.readFileSync(filePath, "utf8");
-  const exportedFns = [...source.matchAll(/export (?:async )?function\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
-  const exportedConsts = [...source.matchAll(/export const\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
-  source = source.replace(/export (async )?function\s+/g, "$1function ");
-  source = source.replace(/export const\s+/g, "const ");
-  const exportsList = [...exportedConsts, ...exportedFns];
-  return vm.runInNewContext(`(() => { ${source}\n return {${exportsList.join(",")}}; })()`, {}, { filename: filePath });
-}
+const tiers = require("../app/js/tiers.js");
+const { review } = require("../app/js/catalog-review.js");
 
 function loadRealDataset() {
   const root = path.join(__dirname, "..");
@@ -29,6 +19,8 @@ function loadRealDataset() {
     const rv = reviewById.get(q.id);
     return {
       ...q,
+      noteChapter: review[q.id]?.chapter ?? q.noteChapter,
+      unavailable: !!review[q.id]?.unavailable,
       isZjuBank: Boolean(q.isZjuBank),
       disputed: rv?.status === "disputed",
     };
@@ -55,7 +47,6 @@ function loadRealDataset() {
   };
 }
 
-const tiers = loadTiersModule();
 const dataset = loadRealDataset();
 
 test("two-tier dataset partitioning matches exact ZJU + Ch3/4/5 vs Ch1/2/6/7 counts", () => {
@@ -65,23 +56,25 @@ test("two-tier dataset partitioning matches exact ZJU + Ch3/4/5 vs Ch1/2/6/7 cou
   assert.deepEqual([...tiers.TIER2_CORE_CHAPTERS], [1, 2, 6, 7]);
 
   assert.equal(partitioned.tier1.zju.questions.length, 339);
-  assert.equal(partitioned.tier1.coreQuestions.length, 446);
-  assert.equal(partitioned.tier1.questions.length, 785);
-  assert.equal(partitioned.tier2.questions.length, 210);
+  assert.equal(partitioned.tier1.coreQuestions.length, 427);
+  assert.equal(partitioned.tier1.questions.length, 766);
+  assert.equal(partitioned.tier2.questions.length, 229);
+  assert.equal(partitioned.tier1.progress.scorableCount, 733);
+  assert.equal(partitioned.tier1.zju.progress.scorableCount + partitioned.tier1.coreProgress.scorableCount, 733);
   assert.equal(partitioned.tier1.questions.length + partitioned.tier2.questions.length, 995);
 
   const t1Ids = new Set(partitioned.tier1.questions.map((q) => q.id));
   const t2Ids = new Set(partitioned.tier2.questions.map((q) => q.id));
-  assert.equal(t1Ids.size, 785);
-  assert.equal(t2Ids.size, 210);
+  assert.equal(t1Ids.size, 766);
+  assert.equal(t2Ids.size, 229);
   for (const id of t2Ids) {
     assert.equal(t1Ids.has(id), false, `question ${id} leaked into both tiers`);
   }
 
   const t1ByCh = Object.fromEntries(partitioned.tier1.coreChapters.map((c) => [c.chapter.id, c.pool.questions.length]));
   const t2ByCh = Object.fromEntries(partitioned.tier2.coreChapters.map((c) => [c.chapter.id, c.pool.questions.length]));
-  assert.deepEqual(t1ByCh, { 3: 163, 4: 177, 5: 106 });
-  assert.deepEqual(t2ByCh, { 1: 58, 2: 50, 6: 78, 7: 24 });
+  assert.deepEqual(t1ByCh, { 3: 159, 4: 167, 5: 101 });
+  assert.deepEqual(t2ByCh, { 1: 68, 2: 61, 6: 76, 7: 24 });
 });
 
 test("Tier 2 progress never contaminates Tier 1 independent progress and vice versa", () => {

@@ -2,7 +2,8 @@
 import * as store from "./store.js";
 import { storageKey } from "./settings.js";
 import { createCustomQueue, setQuestionProgress } from "./practice.js";
-import { recordReviewOutcome } from "./study-plan.js";
+import { CHAPTER_QUIZ_LIMIT, recordReviewOutcome, sprintQuestions } from "./study-plan.js";
+import { uniquePractice, kinds } from "./catalog.js";
 import { renderMath } from "./math.js";
 import { showToast } from "./toast.js";
 import { navigate, examHash } from "./router.js";
@@ -58,10 +59,12 @@ function shuffle(pool) {
   }
   return arr;
 }
+function priority(q) {
+  return Number(store.getStatus(q) === "wrong" || store.isStarred(q.id));
+}
 function selectQuestions({ pool, count, source, coverAll }) {
   const list = shuffle(pool);
   if (source === "wrong_fav") {
-    const priority = q => Number(store.getStatus(q) === "wrong" || store.isStarred(q.id));
     list.sort((a, b) => priority(b) - priority(a));
   }
   if (!coverAll) return list.slice(0, count);
@@ -121,16 +124,24 @@ function questionBody(q, selected, onPick) {
 export function renderExam(container, route, dataset) {
   const params = route.params || {};
   const { chapters, byId } = dataset;
-  const eligibleCore = (dataset.coreQuestions || dataset.questions).filter(q => q.isAuto);
-  const eligibleZju = (dataset.zjuQuestions || []).filter(q => q.isAuto);
-  const eligibleAll = dataset.questions.filter(q => q.isAuto);
-  const eligibleForBank = (bank) => (bank === "zju" ? eligibleZju : bank === "all" ? eligibleAll : eligibleCore);
+  const eligible = dataset.questions.filter(q => q.isAuto && !q.disputed);
+  const banks = {
+    sprint: sprintQuestions(dataset.questions).filter(q => q.isAuto),
+    core: eligible.filter(q => !q.isZjuBank),
+    zju: eligible.filter(q => q.isZjuBank),
+    all: eligible,
+  };
   const all = chapters.map(ch => ch.id);
   const learned = all.filter(id => store.isChapterStudied(id));
   const chParam = all.find(id => id === Number(params.ch));
   const defaults = chParam ? [chParam] : learned.length ? learned : all;
-  const poolFor = (ids, source, bank = "core") => eligibleForBank(bank).filter(q => ids.includes(q.noteChapter)
-    && (source !== "unanswered" || store.getStatus(q) === "unanswered"));
+  function poolFor(ids, source, bank) {
+    const pool = banks[bank].filter(q => ids.includes(q.noteChapter)
+      && (source !== "unanswered" || store.getStatus(q) === "unanswered"));
+    if (bank === "sprint") return pool;
+    // 自选卷先限定题源，错题抽测优先保留同组中实际答错或收藏的 ID。
+    return uniquePractice(source === "wrong_fav" ? [...pool.filter(priority), ...pool] : pool);
+  }
   let screen = new AbortController();
   let timer;
   function cleanup() {
@@ -150,19 +161,21 @@ export function renderExam(container, route, dataset) {
   function preset(kind, chapter) {
     const single = [chapter || chParam || defaults[0]];
     const config = {
-      mock40: { ids: all, count: 40, timed: true, coverAll: true, bank: "core", title: "40 题 408 全真仿真" },
+      mock40: { ids: all, count: 40, timed: true, coverAll: true, bank: "sprint", title: "40 题第一梯队混合模考" },
       zju40: { ids: all, count: 40, timed: true, coverAll: true, bank: "zju", title: "40 题浙大计院英文仿真" },
-      daily: { ids: learned.length ? learned : all, count: 20, timed: true, bank: "core", title: "20 题日常速测" },
-      chapter: { ids: single, count: 15, timed: true, bank: "core", title: `第 ${single[0]} 章过关小测` },
+      daily: { ids: learned.length ? learned : all, count: 20, timed: true, bank: "sprint", title: "第一梯队速测" },
+      chapter: { ids: single, count: CHAPTER_QUIZ_LIMIT, timed: true, bank: "sprint", title: `第 ${single[0]} 章第一梯队过关小测` },
       wrong: { ids: all, count: 20, source: "wrong_fav", timed: false, bank: "all", title: "错题巩固抽测" },
     }[kind];
-    return { ...config, pool: poolFor(config.ids, config.source, config.bank) };
+    const pool = poolFor(config.ids, config.source, config.bank);
+    const count = Math.min(config.count, pool.length);
+    return { ...config, pool, count, title: kind === "daily" ? `${count} 题${config.title}` : config.title };
   }
   function start(config, confirmed = null) {
     const old = readActive();
     if (old && JSON.stringify(old) !== JSON.stringify(confirmed)) return conflict(old, config);
     const picked = selectQuestions(config);
-    if (!picked.length) { showToast("当前题池为空，请调整章节或题源。"); return; }
+    if (!picked.length) { setup(); showToast("当前题池为空，请调整章节或题源。"); return; }
     const now = Date.now();
     const active = {
       v: 1, title: config.title, ids: picked.map(q => q.id), chapters: config.ids,
@@ -194,7 +207,7 @@ export function renderExam(container, route, dataset) {
   function setup() {
     consumeParams();
     const card = node("section", "card");
-    card.innerHTML = `<h1>模拟考试</h1><p class="sub">只抽取可自动判分的单选题。交卷后，已答题目计入学习记录和复习计划。</p>
+    card.innerHTML = `<h1>模拟考试</h1><p class="sub">只抽取自动判分的单选和判断题。交卷后计入学习记录。</p>
       <div class="exam-presets"></div>
       <div class="exam-section"><strong>题库范围</strong><div class="exam-radios" data-bank></div></div>
       <div class="exam-section"><div class="exam-section-head"><strong>选择章节</strong><div class="exam-mini-actions"></div></div><div class="exam-chapters"></div></div>
@@ -211,7 +224,7 @@ export function renderExam(container, route, dataset) {
       input.type = "checkbox";
       input.value = ch.id;
       input.checked = defaults.includes(ch.id);
-      const textSpan = node("span", "", `第 ${ch.id} 章 ${ch.titleZh}（${poolFor([ch.id], "all", "core").length} 题）`);
+      const textSpan = node("span");
       label.append(input, textSpan);
       find(".exam-chapters").append(label);
       return { input, textSpan, ch };
@@ -232,10 +245,11 @@ export function renderExam(container, route, dataset) {
       }
     }
     const defaultBank = params.bank && ["core", "zju", "all"].includes(params.bank) ? params.bank : "core";
+    const zjuCount = poolFor(all, "all", "zju").length;
     radios("[data-bank]", "examBank", [
-      ["core", `408 + 第 7 章（${eligibleCore.length} 题）`],
-      ["zju", `浙大计院英文题库（${eligibleZju.length} 题）`],
-      ["all", `全站合并（${eligibleAll.length} 题）`],
+      ["core", `408 + 第 7 章（${poolFor(all, "all", "core").length} 题）`],
+      ["zju", `浙大计院英文题库（${zjuCount} 题）`],
+      ["all", `全站合并（${poolFor(all, "all", "all").length} 题）`],
     ], defaultBank);
     radios("[data-count]", "examCount", [10, 15, 20, 40].map(n => [n, `${n} 题`]), 20);
     radios("[data-source]", "examSource", [["all", "全部"], ["unanswered", "只出未做过"], ["wrong_fav", "优先错题与收藏"]], "all");
@@ -250,11 +264,12 @@ export function renderExam(container, route, dataset) {
     const begin = button("开始考试", () => start(selection()), "btn primary");
     find(".actions").prepend(begin);
     const singleCh = () => selection().ids[0] || chParam || defaults[0];
+    const daily = preset("daily");
     for (const [key, title, desc] of [
-      ["mock40", "40 题 408 全真仿真", "全 7 章 · 60 分钟"],
-      ["zju40", "40 题浙大计院英文仿真", `核心题库 / 韩劲松 / 历年真题 / 智云补充（${eligibleZju.length} 题池）· 60 分钟`],
-      ["daily", "20 题日常速测", `${learned.length ? "已学章节" : "全 7 章"} · 30 分钟`],
-      ["chapter", "15 题单章过关小测", ""],
+      ["mock40", "40 题第一梯队混合模考", "浙大题与第 3–5 章 408 题 · 60 分钟"],
+      ["zju40", "40 题浙大计院英文仿真", `核心题库 / 韩劲松 / 历年真题 / 智云补充（${zjuCount} 题池）· 60 分钟`],
+      ["daily", daily.title, `${learned.length ? "已学章节" : "全 7 章"} · ${daily.count * 1.5} 分钟`],
+      ["chapter", "第一梯队单章过关小测", ""],
       ["wrong", "错题巩固抽测", "全站优先错题与收藏 · 20 题 · 不限时"],
     ]) {
       const btn = button("", () => start(preset(key, singleCh())), "exam-preset");
@@ -272,7 +287,8 @@ export function renderExam(container, route, dataset) {
       find(".exam-pool-hint").textContent = `当前题池可用：${pool.length} 题 · ` + (size
         ? `本卷 ${size} 题 · ${timed ? `限时 ${size * 1.5} 分钟` : "不限时"}` : "请调整章节或题源");
       const ch = singleCh();
-      const n = Math.min(15, poolFor([ch], "all", "core").length);
+      const n = Math.min(CHAPTER_QUIZ_LIMIT, poolFor([ch], "all", "sprint").length);
+      find('[data-preset="chapter"]').disabled = !n;
       find('[data-preset="chapter"] span').textContent = `第 ${ch} 章 · ${n} 题 · ${n * 1.5} 分钟`;
     }
     card.onchange = update;
@@ -399,7 +415,7 @@ export function renderExam(container, route, dataset) {
       const title = node("div", "exam-section-head");
       const flag = button("", () => change(() => { active.flagged[q.id] = !active.flagged[q.id]; }), "btn small exam-flag-btn exam-flag");
       flag.setAttribute("aria-keyshortcuts", "M");
-      title.append(node("strong", "", `第 ${i + 1} / ${ids.length} 题 · 单选`), flag);
+      title.append(node("strong", "", `第 ${i + 1} / ${ids.length} 题 · ${kinds[q.kind]}`), flag);
       const body = questionBody(q, active.answers[q.id], key => change(() => { active.answers[q.id] = key; }));
       const pager = node("div", "pager-bar");
       const prev = button("← 上一题", () => jump(i - 1));

@@ -4,6 +4,7 @@
  * 盲答防剧透复习（due/wrong/favorites）、多槽位固定队列快照（LRU）、完整 CN 审核与勘误语义。
  */
 
+import { uniquePractice, kinds } from "./catalog.js";
 import * as store from "./store.js";
 import { renderMath } from "./math.js";
 import { noteLink, getPrefs, saveSettings, storageKey } from "./settings.js";
@@ -199,7 +200,7 @@ export function buildPracticeToggles(signal, onChange) {
 
   window.addEventListener("cn-exercises:settings-changed", syncLabels, { signal });
   wrap.append(instantBtn, autoNextBtn, autoStarWrongBtn);
-  return wrap;
+  return el('details', { class: 'practice-settings' }, [el('summary', { text: '练习设置' }), wrap]);
 }
 
 /* ---------- 多槽位固定队列快照（sessionStorage LRU + 内存兜底） ---------- */
@@ -310,7 +311,7 @@ function writeSnapshot(snap) {
   }
 }
 
-export function createCustomQueue(title, questionIds, { blind = false, mode = "custom", backHref = "#/" } = {}) {
+export function createCustomQueue(title, questionIds, { blind = false, mode = "custom", backHref = "#/", index = 0 } = {}) {
   const run = `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const snap = {
     run,
@@ -327,7 +328,7 @@ export function createCustomQueue(title, questionIds, { blind = false, mode = "c
     updatedAt: Date.now(),
   };
   writeSnapshot(snap);
-  return queueHash({ mode, run, i: "0" });
+  return queueHash({ mode, run, i: String(index) });
 }
 
 /* ---------- 题目解析、CN 审核结论与收藏知识点渲染 ---------- */
@@ -501,17 +502,12 @@ export function buildCard(q, dataset, options = {}) {
 
     // 1. 精简题头（无冗长题号范围，仅核心徽标 + 收藏/对照笔记）
     const head = el("div", { class: "qhead" });
-    if (q.isZjuBank) {
-      head.appendChild(el("span", { class: "badge core", text: `${q.bankTitle} · ${q.sourceLabel}` }));
-      head.appendChild(el("span", { class: "badge", text: `关联第 ${q.noteChapter} 章` }));
-    } else {
-      head.appendChild(el("span", { class: "badge core", text: `第 ${q.noteChapter} 章 · ${q.sourceLabel}` }));
-      if (q.isSupplement) head.appendChild(el("span", { class: "badge is-obsidian", text: "原创补充" }));
-    }
-    if (q.disputed) head.appendChild(el("span", { class: "badge disputed", text: "争议 · 不计分" }));
-    else if (q.corrected) head.appendChild(el("span", { class: "badge disputed", text: "已勘误 · 自评" }));
-    else if (!q.isAuto) head.appendChild(el("span", { class: "badge", text: "综合 / 自评" }));
-    if (q.reviewStatus === "qualified") head.appendChild(el("span", { class: "badge", text: "附前提" }));
+    const source = q.isZjuBank ? dataset.zjuBankMap.get(q.bankId)?.shortTitle : q.isSupplement ? '补充' : '408';
+    head.appendChild(el('span', { class: 'badge core', text: source + ' · ' + q.sourceLabel }));
+    if (q.unavailable) head.appendChild(el('span', { class: 'badge disputed', text: '材料不全 · 仅供查阅' }));
+    else if (q.disputed) head.appendChild(el('span', { class: 'badge disputed', text: '争议 · 不计分' }));
+    else if (q.corrected) head.appendChild(el('span', { class: 'badge disputed', text: '勘误 · 自评' }));
+    else if (!q.isAuto) head.appendChild(el('span', { class: 'badge', text: kinds[q.kind] + ' · 自评' }));
 
     const headActions = el("div", { class: "qhead-actions" });
     const notePaneBtn = el("button", {
@@ -564,6 +560,14 @@ export function buildCard(q, dataset, options = {}) {
 
     // 2. 题干
     card.appendChild(el("div", { class: "stem", html: q.stemHtml }));
+    if (q.unavailable) {
+      card.appendChild(el("details", { class: "question-info-fold" }, [
+        el("summary", { text: "查看原始解析" }),
+        el("div", { class: "explain", html: q.answerHtml }),
+      ]));
+      renderMath(card);
+      return;
+    }
 
     // 3. 选项（单选题支持点击选择、右键/✕ 排除法、秒刷即判）
     if (q.isAuto && q.options.length) {
@@ -760,7 +764,7 @@ export function buildCard(q, dataset, options = {}) {
 
     // 7. 本题收藏知识点
     const notesBlock = buildSavedNotesBlock(q.id, localSignal, {
-      blindHidden: blindActive && !peekNotes,
+      blindHidden: !shown && !peekNotes,
       onReveal: () => {
         peekNotes = true;
         renderCard();
@@ -769,31 +773,21 @@ export function buildCard(q, dataset, options = {}) {
     if (notesBlock) card.appendChild(notesBlock);
 
     // 8. 知识点胶囊（直连右侧 Obsidian 笔记）+ 紧凑题目信息折叠
-    const topicBar = el("div", { class: "q-topics-bar" });
-    const pills = el("div", { class: "q-topics-pills" });
-    for (const topic of q.topicTitles) {
-      const pill = el("button", {
-        type: "button",
-        class: "topic-pill",
-        title: `在右侧打开 Obsidian 笔记「${topic}」小节`,
-        text: topic,
-      });
-      pill.addEventListener("click", () => openRightPanel("notes", { topic }), { signal: localSignal });
-      pills.appendChild(pill);
+    if (shown) {
+      const pills = el('div', { class: 'q-topics-pills' });
+      for (const topic of q.topicTitles) {
+        const pill = el('button', { type: 'button', class: 'topic-pill', text: topic });
+        pill.addEventListener('click', () => openRightPanel('notes', { topic }), { signal: localSignal });
+        pills.appendChild(pill);
+      }
+      const obHref = noteLink(q.noteFile, q.noteHeadingAnchor || q.primaryTopic || '');
+      if (obHref) pills.appendChild(el('a', { href: obHref, class: 'topic-obsidian-link', text: '↗ Obsidian' }));
+      card.appendChild(el('div', { class: 'q-topics-bar' }, [pills]));
+      card.appendChild(el('details', { class: 'question-info-fold' }, [
+        el('summary', { text: '题目信息' }),
+        el('p', { text: [q.id, q.bankTitle, q.sectionTitle, q.noteFile].filter(Boolean).join(' · ') }),
+      ]));
     }
-    const obHref = noteLink(q.noteFile, q.noteHeadingAnchor || q.primaryTopic || "");
-    if (obHref) {
-      pills.appendChild(el("a", { href: obHref, class: "topic-obsidian-link", text: "↗ Obsidian" }));
-    }
-    topicBar.appendChild(pills);
-    card.appendChild(topicBar);
-
-    card.appendChild(
-      el("details", { class: "question-info-fold" }, [
-        el("summary", { text: "题目信息" }),
-        el("p", { text: `ID：${q.id} · ${q.sectionTitle} · 笔记：${q.noteFile}` }),
-      ])
-    );
 
     renderMath(card);
   }
@@ -953,8 +947,7 @@ export function buildPager({ index, total, onPrev, onNext, onJump, signal }) {
   }, { signal });
 
   bar.append(
-    el("span", { class: "pos", text: `第 ${index + 1} / ${total} 题` }),
-    el("label", { class: "jump" }, [el("span", { text: "跳至" }), jumpInput]),
+    el("label", { class: "jump" }, [jumpInput, el("span", { class: "pos", text: `/ ${total}` })]),
     el("div", { class: "pager-buttons" }, [prevBtn, nextBtn])
   );
   return bar;
@@ -976,6 +969,7 @@ export function renderChapterPlayer(container, route, dataset) {
   else if (pool === "core") list = list.filter((q) => !q.isZjuBank);
   const sec = route.params.section || "";
   if (sec) list = list.filter((q) => q.chapterSectionId === sec || q.sourceSection === sec);
+  list = uniquePractice(list);
   if (!list.length) {
     container.replaceChildren(el("section", { class: "card" }, [el("p", { class: "empty", text: "当前范围暂无题目。" })]));
     return () => {};
@@ -987,7 +981,6 @@ export function renderChapterPlayer(container, route, dataset) {
   let renderController = null;
   let cardCtrl = null;
 
-  const secTitle = sec ? (chapter.sections.find((s) => s.id === sec)?.title || dataset.sectionTitle(sec)) : "";
   const poolTitle =
     pool === "zju"
       ? "浙大必刷题库"
@@ -1028,12 +1021,7 @@ export function renderChapterPlayer(container, route, dataset) {
           el("div", { class: "crumbs" }, [
             el("a", { href: chapterHash(chId, pool ? { pool } : {}), text: `← 第 ${chId} 章 · ${chapter.titleZh}` }),
             poolTitle ? el("span", { text: ` / ${poolTitle}` }) : null,
-            sec ? el("span", { text: ` / ${secTitle}` }) : null,
           ].filter(Boolean)),
-          el("h1", {
-            class: "practice-title",
-            text: sec ? secTitle : poolTitle ? `第 ${chId} 章 · ${poolTitle}` : `第 ${chId} 章连续练习`,
-          }),
         ]),
         buildPracticeToggles(renderSignal),
       ]),
@@ -1053,16 +1041,7 @@ export function renderChapterPlayer(container, route, dataset) {
       signal: renderSignal,
     });
 
-    const footNav = buildPager({
-      index,
-      total: list.length,
-      onPrev: () => go(index - 1),
-      onNext: () => go(index + 1),
-      onJump: (i) => go(i),
-      signal: renderSignal,
-    });
-
-    container.replaceChildren(headCard, cardCtrl.node, el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
+    container.replaceChildren(headCard, cardCtrl.node);
 
     showRightRail({
       chapterId: chId,
@@ -1110,7 +1089,7 @@ export function renderZjuPlayer(container, route, dataset) {
     return () => {};
   }
 
-  let list = bank.questions;
+  let list = bank.questions.filter(q => !q.unavailable);
   const sec = route.params.section || "";
   if (sec) list = list.filter((q) => q.chapterSectionId === sec || q.sourceSection === sec);
   if (!list.length) {
@@ -1151,7 +1130,6 @@ export function renderZjuPlayer(container, route, dataset) {
             el("a", { href: zjuHash(bank.id), text: `← ${bank.title}` }),
             secTitle ? el("span", { text: ` / ${secTitle}` }) : null,
           ].filter(Boolean)),
-          el("h1", { class: "practice-title", text: secTitle || `${bank.title} · 连续练习` }),
         ]),
         buildPracticeToggles(renderSignal),
       ]),
@@ -1171,16 +1149,7 @@ export function renderZjuPlayer(container, route, dataset) {
       signal: renderSignal,
     });
 
-    const footNav = buildPager({
-      index,
-      total: list.length,
-      onPrev: () => go(index - 1),
-      onNext: () => go(index + 1),
-      onJump: (i) => go(i),
-      signal: renderSignal,
-    });
-
-    container.replaceChildren(headCard, cardCtrl.node, el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
+    container.replaceChildren(headCard, cardCtrl.node);
 
     showRightRail({
       chapterId: q.noteChapter,
@@ -1231,7 +1200,8 @@ export function renderSingleQuestion(container, route, dataset) {
   const bank = q.isZjuBank ? dataset.zjuBankMap.get(q.bankId) : null;
   const chapter = dataset.chapterMap.get(q.noteChapter);
   const useChapterContext = route.params.from === "ch" || !bank;
-  const siblings = useChapterContext ? (chapter ? chapter.questions : [q]) : bank.questions;
+  const siblings = (useChapterContext ? (chapter ? chapter.questions : [q]) : bank.questions)
+    .filter(item => !item.unavailable || item.id === q.id);
   const idx = siblings.findIndex((item) => item.id === q.id);
   const controller = new AbortController();
   const { signal } = controller;
@@ -1251,16 +1221,14 @@ export function renderSingleQuestion(container, route, dataset) {
   const backLink = useChapterContext
     ? el("a", { href: chapterHash(q.noteChapter), text: `← 第 ${q.noteChapter} 章 · ${q.chapterTitle}` })
     : el("a", { href: zjuHash(bank.id), text: `← 浙大计院题库 · ${bank.shortTitle}` });
-  const crumbSection = useChapterContext ? (q.chapterSectionTitle || q.sectionTitle) : q.sectionTitle;
+
 
   const headCard = el("section", { class: "card practice-head-card" }, [
     el("div", { class: "practice-head-top" }, [
       el("div", {}, [
         el("div", { class: "crumbs" }, [
           backLink,
-          el("span", { text: ` / ${crumbSection}` }),
         ]),
-        el("h1", { class: "practice-title", text: `${q.sourceLabel} · ${q.primaryTopic || q.sectionTitle}` }),
       ]),
       buildPracticeToggles(signal),
     ]),
@@ -1280,16 +1248,7 @@ export function renderSingleQuestion(container, route, dataset) {
     signal,
   });
 
-  const footNav = buildPager({
-    index: idx,
-    total: siblings.length,
-    onPrev: () => goSibling(idx - 1),
-    onNext: () => goSibling(idx + 1),
-    onJump: (i) => goSibling(i),
-    signal,
-  });
-
-  container.replaceChildren(headCard, cardCtrl.node, el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
+  container.replaceChildren(headCard, cardCtrl.node);
 
   showRightRail({
     chapterId: q.noteChapter,
@@ -1372,13 +1331,13 @@ function resolveQueueSnapshot(params, dataset) {
     if (ch) chVal = String(ch);
     title = ch ? `第 ${ch} 章错题盲答重刷` : "全站错题盲答重刷";
     blind = true;
-    list = store.wrongQuestions().filter((q) => !ch || q.noteChapter === ch);
+    list = store.wrongQuestions().filter((q) => !q.unavailable && (!ch || q.noteChapter === ch));
   } else if (mode === "favorites") {
     const ch = Number(params.ch || 0);
     if (ch) chVal = String(ch);
     title = ch ? `第 ${ch} 章收藏夹盲答连刷` : "收藏夹盲答连刷";
     blind = true;
-    list = store.starredQuestions().filter((q) => !ch || q.noteChapter === ch);
+    list = store.starredQuestions().filter((q) => !q.unavailable && (!ch || q.noteChapter === ch));
   } else if (mode === "beginner") {
     const ch = Number(params.ch || 1);
     chVal = String(ch);
@@ -1391,9 +1350,9 @@ function resolveQueueSnapshot(params, dataset) {
     if (ch) chVal = String(ch);
     const topic = params.topic || "";
     topicVal = topic;
-    title = `考点专项 · ${topic}`;
+    title = `第 ${ch} 章专项练习`;
     backHref = ch ? notesHash(ch) : "#/";
-    list = dataset.questions.filter((q) => (!ch || q.noteChapter === ch) && q.topicTitles.includes(topic));
+    list = uniquePractice(dataset.questions.filter((q) => (!ch || q.noteChapter === ch) && q.topicTitles.includes(topic)));
   }
 
   const run = `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -1461,7 +1420,7 @@ export function renderQueuePlayer(container, route, dataset) {
     }
     container.replaceChildren(
       el("section", { class: "card" }, [
-        el("h1", { text: snap.title }),
+        el("h1", { text: snap.mode === "topic" ? "专项练习" : snap.title }),
         el("p", { class: "empty", text: "当前队列暂无题目。" }),
         el("div", { class: "actions", style: "justify-content:center" }, [
           el("a", { href: snap.backHref, class: "btn primary", text: "返回" }),
@@ -1471,7 +1430,7 @@ export function renderQueuePlayer(container, route, dataset) {
     return () => {};
   }
 
-  const scorableQuestions = questions.filter((q) => !q.disputed);
+  const scorableQuestions = questions.filter((q) => !q.disputed && !q.unavailable);
   const scorableIdSet = new Set(scorableQuestions.map((q) => q.id));
   const disputedCount = questions.length - scorableQuestions.length;
 
@@ -1528,7 +1487,7 @@ export function renderQueuePlayer(container, route, dataset) {
       el("div", { class: "practice-head-top" }, [
         el("div", {}, [
           el("div", { class: "crumbs" }, [el("a", { href: snap.backHref, text: "← 返回上一页" })]),
-          el("h1", { class: "practice-title", text: snap.title }),
+          el("h1", { class: "practice-title", text: snap.mode === "topic" ? "专项练习" : snap.title }),
           el("p", {
             class: "sub practice-summary",
             text: formatRoundSummary(),
@@ -1580,22 +1539,12 @@ export function renderQueuePlayer(container, route, dataset) {
       );
     }
 
-    const footNav = buildPager({
-      index,
-      total: questions.length,
-      onPrev: () => go(index - 1),
-      onNext: () => go(index + 1),
-      onJump: (i) => go(i),
-      signal: renderSignal,
-    });
-    parts.push(el("div", { class: "card", style: "padding:6px 18px 14px" }, [footNav]));
-
     container.replaceChildren(...parts);
 
     // 与题卡初始盲答状态严格保持一致：每次重新进入/刷新盲答队列题目时，右栏 AI 同样遮蔽历史防剧透，提交或主动查看后同步解锁。
     showRightRail({
       chapterId: q.noteChapter,
-      chapterTitle: snap.title,
+      chapterTitle: snap.mode === "topic" ? "专项练习" : snap.title,
       questions,
       currentId: q.id,
       currentQuestion: q,
