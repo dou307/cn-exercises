@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="405" viewBox="0 0 840 405" role="img" aria-label="cn-4-061 4 子网聚合二叉树示意图">
+  <title>cn-4-061 4 子网聚合二叉树示意图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="840" height="405" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">4 子网聚合二叉树（已知 192.168.1.130/26 ⇒ 所在子网 10/26）</text>
+    <text x="24" y="50" font-size="12" fill="#475569">找出 3 个子网与 10/26 恰好聚合成一个完整父网络，且总叶子数 = 4</text>
+    <line x1="24" y1="60" x2="816" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="420.0" y1="106.0" x2="220.0" y2="142.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="310.0" y="124.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="420.0" y1="106.0" x2="620.0" y2="142.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="530.0" y="124.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="220.0" y1="170.0" x2="110.0" y2="210.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="155.0" y="190.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="220.0" y1="170.0" x2="315.0" y2="210.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="277.5" y="190.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="620.0" y1="170.0" x2="515.0" y2="210.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="557.5" y="190.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="620.0" y1="170.0" x2="715.0" y2="210.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="677.5" y="190.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="315.0" y1="238.0" x2="245.0" y2="280.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="270.0" y="259.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="315.0" y1="238.0" x2="385.0" y2="280.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="360.0" y="259.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="715.0" y1="238.0" x2="645.0" y2="280.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="670.0" y="259.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="715.0" y1="238.0" x2="772.0" y2="280.0" stroke="#64748b" stroke-width="1.5"/>
+    <text x="753.5" y="259.0" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <rect x="332.0" y="78.0" width="176.0" height="28.0" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+    <text x="420.0" y="96.0" font-size="10.5" font-weight="500" fill="#0f172a" text-anchor="middle">/24 (192.168.1.0/24)</text>
+    <rect x="146.0" y="142.0" width="148.0" height="28.0" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="220.0" y="160.0" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">0/25 (选项 A: .0/25)</text>
+    <rect x="546.0" y="142.0" width="148.0" height="28.0" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="620.0" y="160.0" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">1/25 (.128/25)</text>
+    <rect x="51.0" y="210.0" width="118.0" height="28.0" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="110.0" y="228.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">00/26 (.0/26)</text>
+    <rect x="241.0" y="210.0" width="148.0" height="28.0" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
+    <text x="315.0" y="228.0" font-size="10.5" font-weight="700" fill="#115e59" text-anchor="middle">01/26 (选项 B: .64/26)</text>
+    <rect x="441.0" y="210.0" width="148.0" height="28.0" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.7"/>
+    <text x="515.0" y="228.0" font-size="10.5" font-weight="700" fill="#1e40af" text-anchor="middle">10/26 (已知 .128/26)</text>
+    <rect x="641.0" y="210.0" width="148.0" height="28.0" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="715.0" y="228.0" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">11/26 (.192/26)</text>
+    <rect x="186.0" y="280.0" width="118.0" height="28.0" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="245.0" y="298.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle">010/27 (.64/27)</text>
+    <rect x="326.0" y="280.0" width="118.0" height="28.0" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.7"/>
+    <text x="385.0" y="298.0" font-size="10.5" font-weight="700" fill="#991b1b" text-anchor="middle">011/27 (选项 C ✗)</text>
+    <rect x="586.0" y="280.0" width="118.0" height="28.0" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="645.0" y="298.0" font-size="10.5" font-weight="500" fill="#166534" text-anchor="middle">110/27 (.192/27)</text>
+    <rect x="713.0" y="280.0" width="118.0" height="28.0" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="772.0" y="298.0" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">111/27 (选项 D)</text>
+    <rect x="24.0" y="330.0" width="792.0" height="60.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="38.0" y="350.0" font-size="11.5" font-weight="600" fill="#166534" text-anchor="start">✓ 选项 A &amp; D：{A(0/25), 已知(10/26), 110/27, D(111/27)} 恰 4 个叶子聚合成 /24。</text>
+    <text x="38.0" y="368.0" font-size="11.5" font-weight="600" fill="#115e59" text-anchor="start">✓ 选项 B：{00/26, B(01/26), 已知(10/26), 11/26} 恰 4 个叶子聚合成 /24。</text>
+    <text x="38.0" y="385.0" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="start">✗ 选项 C (011/27) 与 10/26 聚合成 /24 至少还需 00/26、010/27、11/26，总计 5 个子网（&gt; 4）！</text>
+  </g>
+</svg>

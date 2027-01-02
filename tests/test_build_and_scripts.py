@@ -240,6 +240,35 @@ class BuildAndScriptsTest(unittest.TestCase):
         self.assertTrue(set(tips["entries"]) <= all_ids)
         self.assertEqual(len(tips["entries"]), 35)
 
+    def test_answer_diagrams_integrity(self) -> None:
+        import xml.etree.ElementTree as ET
+
+        live = json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))
+        ch7 = json.loads((ROOT / "data" / "ch7-bundle.json").read_text(encoding="utf-8"))["questions"]
+        zju = json.loads((ROOT / "data" / "zju-bundle.json").read_text(encoding="utf-8"))["questions"]
+        all_ids = {q["id"] for q in (*live, *ch7, *zju)}
+        manifest = json.loads((ROOT / "data" / "answer-diagrams.json").read_text(encoding="utf-8"))
+        entries = manifest.get("entries", {})
+        self.assertEqual(manifest.get("version"), 1)
+        self.assertGreaterEqual(len(entries), 30)
+        self.assertTrue(set(entries) <= all_ids)
+        for qid in ("cn-2-050", "cn-3-050", "cn-3-164", "cn-4-061", "cn-4-086", "zju-hjs-hw4-02", "zju-past-2324-05"):
+            self.assertIn(qid, entries)
+        for qid, items in entries.items():
+            self.assertIsInstance(items, list)
+            self.assertTrue(items, f"empty diagrams for {qid}")
+            for item in items:
+                src = item.get("src", "")
+                self.assertTrue(src.startswith("assets/diagrams/") and src.endswith(".svg"), src)
+                svg_path = ROOT / "app" / src
+                self.assertTrue(svg_path.is_file(), f"missing {src}")
+                svg_text = svg_path.read_text(encoding="utf-8")
+                self.assertNotRegex(svg_text, r"<\s*script\b|\bon[a-z]+\s*=|javascript:")
+                ET.fromstring(svg_text.encode("utf-8"))
+        # zju-past-2324-05 must not leak the answer screenshot inside its stem
+        past_csma = next(q for q in zju if q["id"] == "zju-past-2324-05")
+        self.assertNotIn("past-2324-csma-a.png", past_csma["stemHtml"])
+
     def test_restore_excluded_single_and_all_round_trip_in_temp_copy(self) -> None:
         archive = json.loads(
             (ROOT / "archive" / "excluded-out-of-scope" / "excluded-questions.json").read_text(encoding="utf-8")

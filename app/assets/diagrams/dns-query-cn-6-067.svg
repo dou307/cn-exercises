@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-label="cn-6-067 DNS 递归与迭代查询流程图">
+  <title>cn-6-067 DNS 递归与迭代查询流程图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="840" height="340" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">DNS 域名解析流程示意图（查询 www.abc.com）</text>
+    <text x="24" y="50" font-size="12" fill="#475569">主机→本地 DNS 采用递归查询；本地 DNS 依次向根、顶级域、权限服务器采用迭代查询</text>
+    <line x1="24" y1="60" x2="816" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <rect x="32.0" y="162.0" width="112.0" height="52.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="88.0" y="184.0" font-size="12.5" font-weight="700" fill="#1e40af" text-anchor="middle">请求主机</text>
+    <text x="88.0" y="202.0" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">www.abc.com?</text>
+    <rect x="260.0" y="162.0" width="146.0" height="52.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="333.0" y="184.0" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">本地域名服务器</text>
+    <text x="333.0" y="202.0" font-size="10.5" font-weight="600" fill="#115e59" text-anchor="middle">（含高速缓存）</text>
+    <rect x="610.0" y="82.0" width="200.0" height="50.0" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="710.0" y="103.0" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">根域名服务器 ( . )</text>
+    <text x="710.0" y="121.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">返回 .com TLD 地址</text>
+    <rect x="610.0" y="162.0" width="200.0" height="50.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="710.0" y="183.0" font-size="11.5" font-weight="700" fill="#5b21b6" text-anchor="middle">顶级域服务器 (.com)</text>
+    <text x="710.0" y="201.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">返回 abc.com 权限地址</text>
+    <rect x="610.0" y="242.0" width="200.0" height="50.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="710.0" y="263.0" font-size="11.5" font-weight="700" fill="#166534" text-anchor="middle">权限域名服务器 (abc.com)</text>
+    <text x="710.0" y="281.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">返回 www.abc.com 的 IP</text>
+    <line x1="146.0" y1="176.0" x2="256.0" y2="176.0" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="201.0" y="168.0" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">① 递归查询</text>
+    <line x1="256.0" y1="200.0" x2="146.0" y2="200.0" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="201.0" y="218.0" font-size="11" font-weight="700" fill="#115e59" text-anchor="middle">⑧ 返回最终 IP</text>
+    <line x1="408.0" y1="167.0" x2="606.0" y2="93.0" stroke="#d97706" stroke-width="1.7" marker-end="url(#arr-ink)"/>
+    <line x1="606.0" y1="105.0" x2="408.0" y2="179.0" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ink)"/>
+    <text x="507.0" y="123.0" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">② 迭代查根</text>
+    <text x="507.0" y="153.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">③ .com 地址</text>
+    <line x1="408.0" y1="183.0" x2="606.0" y2="183.0" stroke="#7c3aed" stroke-width="1.7" marker-end="url(#arr-ink)"/>
+    <line x1="606.0" y1="195.0" x2="408.0" y2="195.0" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ink)"/>
+    <text x="507.0" y="176.0" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">④ 迭代查 .com</text>
+    <text x="507.0" y="206.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">⑤ abc.com 地址</text>
+    <line x1="408.0" y1="199.0" x2="606.0" y2="261.0" stroke="#0d9488" stroke-width="1.7" marker-end="url(#arr-ink)"/>
+    <line x1="606.0" y1="273.0" x2="408.0" y2="211.0" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ink)"/>
+    <text x="507.0" y="223.0" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">⑥ 迭代查权限</text>
+    <text x="507.0" y="253.0" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">⑦ 目标 IP</text>
+    <rect x="24.0" y="302.0" width="792.0" height="26.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="38.0" y="319.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">高速缓存：本地 DNS 将映射缓存后，下次查询直接由本地应答，跳过 ②~⑦ 步，显著降低延迟并减轻根服务器负载。</text>
+  </g>
+</svg>

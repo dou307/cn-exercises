@@ -4829,7 +4829,7 @@
       "stem": "Sketch the Manchester encoding for the bit stream 0001110101.",
       "options": [],
       "answer": null,
-      "explanation": "Using the convention low-to-high for 0 and high-to-low for 1, encode each bit with one transition in the middle of its bit interval. The answer is a waveform, so this item is self-checked.",
+      "explanation": "Using the convention low-to-high for 0 and high-to-low for 1, encode each bit with one transition in the middle of its bit interval. See the reference Manchester waveform below for self-check.",
       "noteChapter": 2,
       "primaryTopic": "常用编码方式",
       "status": "verified",
@@ -5794,14 +5794,13 @@
       "stem": "2023-24 回忆卷的大题一考查 10-Mbps CSMA/CD 的冲突检测时间和有效吞吐率。请根据 2-km 距离、2x10^8 m/s 传播速度、1518-byte 数据帧和 64-byte 确认帧完成计算。",
       "options": [],
       "answer": null,
-      "explanation": "单程传播时延是 0.01 ms，最短相遇检测时间是 0.01 ms，最长往返检测时间是 0.02 ms。按题面停等周期，数据发送、确认发送和传播项相加得到约 1.2856 ms，有效速率约 9.33 Mbps。题图和答案图来自源材料，完整数值留作自检。",
+      "explanation": "单程传播时延是 0.01 ms，最短相遇检测时间是 0.01 ms，最长往返检测时间是 0.02 ms。按题面停等周期，数据发送、确认发送和传播项相加得到约 1.2856 ms，有效速率约 9.33 Mbps。冲突检测时空图与停等周期见下方图示，供对照自检。",
       "noteChapter": 3,
       "primaryTopic": "CSMA/CD 协议",
       "status": "qualified",
       "reviewNote": null,
       "stemImages": [
-        "assets/zju/past-2324-csma-q.png",
-        "assets/zju/past-2324-csma-a.png"
+        "assets/zju/past-2324-csma-q.png"
       ],
       "answerImages": []
     },

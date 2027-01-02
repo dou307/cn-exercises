@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/generate_answer_diagrams.py",
+  "entries": {
+    "cn-1-013": [
+      {
+        "src": "assets/diagrams/gantt-cn-1-013.svg",
+        "alt": "三跳分组交换流水线甘特图",
+        "caption": "图示：1000 个分组经 3 段链路的流水线甘特图（总耗时 80.16 ms）"
+      }
+    ],
+    "cn-1-014": [
+      {
+        "src": "assets/diagrams/gantt-cn-1-014.svg",
+        "alt": "报文交换与分组交换甘特对比图",
+        "caption": "图示：报文交换（1600 ms）与分组交换流水线（801 ms）甘特对比"
+      }
+    ],
+    "cn-2-050": [
+      {
+        "src": "assets/diagrams/gantt-cn-2-050.svg",
+        "alt": "分组交换流水线甘特图（时空图）",
+        "caption": "图示：单分组（2075 μs）与双分组 5 段流水线甘特图（1575 μs）"
+      }
+    ],
+    "cn-3-050": [
+      {
+        "src": "assets/diagrams/sr-overlap-cn-3-050.svg",
+        "alt": "选择重传新旧窗口重叠示意图",
+        "caption": "图示：W_T=6、W_R=3 时新旧窗口在序号 0 处重叠引发歧义"
+      }
+    ],
+    "cn-3-164": [
+      {
+        "src": "assets/diagrams/csma-cd-cn-3-164.svg",
+        "alt": "CSMA/CD 冲突检测时空图与停等周期",
+        "caption": "图示：CSMA/CD 最短/最长冲突检测时空图（t₀ / 2t₀）及停等发送周期"
+      }
+    ],
+    "zju-past-2324-05": [
+      {
+        "src": "assets/diagrams/csma-cd-cn-3-164.svg",
+        "alt": "CSMA/CD 冲突检测时空图与停等周期",
+        "caption": "图示：CSMA/CD 最短/最长冲突检测时空图（0.01 ms / 0.02 ms）与停等周期"
+      }
+    ],
+    "zju-hjs-hw4-02": [
+      {
+        "src": "assets/diagrams/waveform-zju-hjs-hw4-02.svg",
+        "alt": "0001110101 的 Manchester 编码波形图",
+        "caption": "图示：比特流 0001110101 的 Manchester 编码波形（0: 低→高，1: 高→低）"
+      }
+    ],
+    "zju-lkj22-hw2-07": [
+      {
+        "src": "assets/diagrams/gbn-halfduplex-lkj22-hw2-07.svg",
+        "alt": "GBN 半双工双向帧交换时序图",
+        "caption": "图示：Case A（无超时）与 Case B（A2 丢失重传）帧交换时序"
+      }
+    ],
+    "cn-4-061": [
+      {
+        "src": "assets/diagrams/subnet-tree-cn-4-061.svg",
+        "alt": "4 子网聚合二叉树示意图",
+        "caption": "图示：/24 地址空间二叉树（选项 C 011/27 至少需要 5 个子网）"
+      }
+    ],
+    "cn-4-086": [
+      {
+        "src": "assets/diagrams/subnet-tree-cn-4-086.svg",
+        "alt": "3 子网划分二叉树示意图",
+        "caption": "图示：/24 地址空间二叉树（选项 B 00/26 至少需要 4 个子网）"
+      }
+    ],
+    "cn-4-094": [
+      {
+        "src": "assets/diagrams/ip-frag-cn-4-094.svg",
+        "alt": "IPv4 单级分片字节区间示意图",
+        "caption": "图示：4000 B IP 数据报在 MTU=1500 B 下的 3 个分片与偏移量"
+      }
+    ],
+    "cn-4-095": [
+      {
+        "src": "assets/diagrams/ip-frag-cn-4-095.svg",
+        "alt": "IPv4 两级分片示意图",
+        "caption": "图示：2000 B 载荷经 MTU 1500 B 与 MTU 576 B 的两级分片结果"
+      }
+    ],
+    "zju-lkj22-hw2-03": [
+      {
+        "src": "assets/diagrams/ip-frag-zju-920b.svg",
+        "alt": "三链路 IPv4 分片过程示意图",
+        "caption": "图示：920 B 载荷经三段链路（MTU 1010 / 504 / 500 B）的分片字段"
+      }
+    ],
+    "zju-hjs-hw5-05": [
+      {
+        "src": "assets/diagrams/ip-frag-zju-920b.svg",
+        "alt": "三链路 IPv4 分片过程示意图",
+        "caption": "图示：920 B 载荷经三段链路（MTU 1010 / 504 / 500 B）的分片字段"
+      }
+    ],
+    "zju-xht-hw5-15": [
+      {
+        "src": "assets/diagrams/cidr-align-zju-198-16.svg",
+        "alt": "CIDR 地址块对齐分配示意图",
+        "caption": "图示：198.16.0.0 起按 2 的幂次对齐分配 A/B/C/D 及对齐空洞"
+      }
+    ],
+    "zju-hjs-hw5-06": [
+      {
+        "src": "assets/diagrams/cidr-align-zju-198-16.svg",
+        "alt": "CIDR 地址块对齐分配示意图",
+        "caption": "图示：198.16.0.0 起按 2 的幂次对齐分配 A/B/C/D 及对齐空洞"
+      }
+    ],
+    "cn-5-060": [
+      {
+        "src": "assets/diagrams/cwnd-cn-5-060.svg",
+        "alt": "TCP 拥塞窗口演化曲线",
+        "caption": "图示：初始 ssthresh=8、cwnd=12 超时后至第 15 次传输的 cwnd 折线"
+      }
+    ],
+    "cn-5-084": [
+      {
+        "src": "assets/diagrams/cwnd-cn-5-084.svg",
+        "alt": "TCP 超时恢复 cwnd 折线图",
+        "caption": "图示：16 KB 超时重置后经 11 RTT 恢复至 16 KB 的 cwnd 曲线"
+      }
+    ],
+    "cn-5-101": [
+      {
+        "src": "assets/diagrams/cwnd-cn-5-101.svg",
+        "alt": "TCP 慢开始与拥塞避免全过程曲线",
+        "caption": "图示：ssthresh=12 升至 16 超时瞬间跌至 1，再经 11 RTT 恢复至 16"
+      }
+    ],
+    "cn-5-104": [
+      {
+        "src": "assets/diagrams/cwnd-cn-5-104.svg",
+        "alt": "TCP 18 KB 超时后 4 轮演化曲线",
+        "caption": "图示：18 KB 超时后（ssthresh=9 KB）4 轮成功传输的 cwnd 变化"
+      }
+    ],
+    "zju-hjs-hw6-04": [
+      {
+        "src": "assets/diagrams/cwnd-cn-5-104.svg",
+        "alt": "TCP 18 KB 超时后 4 轮演化曲线",
+        "caption": "图示：18 KB 超时后（ssthresh=9 KB）4 轮成功传输的 cwnd 变化"
+      }
+    ],
+    "zju-lkj-052": [
+      {
+        "src": "assets/diagrams/cwnd-zju-lkj-052.svg",
+        "alt": "TCP 18 KB 超时后 6 轮演化曲线",
+        "caption": "图示：18 KB 超时后（ssthresh=9 KB）第 1–6 轮 cwnd 变化至 10 KB"
+      }
+    ],
+    "zju-hjs-hw6-03": [
+      {
+        "src": "assets/diagrams/cwnd-zju-hjs-hw6-03.svg",
+        "alt": "TCP Tahoe 128 KB 超时后 10 轮演化曲线",
+        "caption": "图示：128 KB 超时后（ssthresh=64 KB）10 轮演化至 68 KB"
+      }
+    ],
+    "zju-xht-hw6-08": [
+      {
+        "src": "assets/diagrams/cwnd-zju-xht-hw6-08.svg",
+        "alt": "TCP 64 KB 超时后 5 轮演化曲线",
+        "caption": "图示：64 KB 超时后（ssthresh=32 KB）5 轮慢开始升至 32 KB"
+      }
+    ],
+    "cn-5-107": [
+      {
+        "src": "assets/diagrams/tcp-rwnd-cn-5-107.svg",
+        "alt": "TCP 接收缓存耗尽与连接释放图",
+        "caption": "图示：5 RTT 填满 20 KB 接收缓存与 1.5 RTT 最短连接释放时序"
+      }
+    ],
+    "cn-6-064": [
+      {
+        "src": "assets/diagrams/http-slowstart-cn-6-064.svg",
+        "alt": "HTTP/1.1 持续连接与慢开始 4-RTT 时序图",
+        "caption": "图示：HTTP/1.1 持续连接结合 TCP 慢开始的 4 RTT（40 ms）时序"
+      }
+    ],
+    "cn-6-067": [
+      {
+        "src": "assets/diagrams/dns-query-cn-6-067.svg",
+        "alt": "DNS 递归与迭代查询流程图",
+        "caption": "图示：www.abc.com 域名解析的递归 + 迭代查询流程与缓存机制"
+      }
+    ],
+    "cn-6-071": [
+      {
+        "src": "assets/diagrams/ftp-cwnd-cn-6-071.svg",
+        "alt": "FTP 数据连接 6-RTT 与拥塞窗口图",
+        "caption": "图示：FTP 上传 18 MSS 的 6 RTT 传输轮次与关键 ACK 对应 cwnd"
+      }
+    ],
+    "cn-6-076": [
+      {
+        "src": "assets/diagrams/http-persist-cn-6-076.svg",
+        "alt": "HTTP 非持续与持续连接时间轴对比图",
+        "caption": "图示：非持续连接（3650 ms）与持续连接（2150 ms）时间轴对比"
+      }
+    ],
+    "cn-7-021": [
+      {
+        "src": "assets/diagrams/auth-challenge-cn-7-021.svg",
+        "alt": "挑战-响应身份鉴别时序图",
+        "caption": "图示：基于一次性挑战 r 与 MAC 的防重放身份鉴别流程"
+      }
+    ],
+    "cn-7-024": [
+      {
+        "src": "assets/diagrams/ipsec-esp-cn-7-024.svg",
+        "alt": "IPsec ESP 运输模式与隧道模式封装对比图",
+        "caption": "图示：ESP 运输模式与隧道模式封装结构及加密/认证覆盖范围"
+      }
+    ],
+    "zju-extra-sdn-010": [
+      {
+        "src": "assets/diagrams/sdn-tablemiss-zju-sdn-010.svg",
+        "alt": "SDN OpenFlow Table-Miss 处理流程图",
+        "caption": "图示：Table-Miss 触发 Packet-In、Flow-Mod 下发及流表项三要素"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="330" viewBox="0 0 820 330" role="img" aria-label="cn-1-014 报文交换与分组交换甘特对比图">
+  <title>cn-1-014 报文交换与分组交换甘特对比图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="820" height="330" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">报文交换 vs 分组交换甘特对比图</text>
+    <text x="24" y="50" font-size="12" fill="#475569">路径：甲 → 路由器 R → 乙（两段 10 Mb/s 链路，总数据 8 Mb，忽略传播时延与首部）</text>
+    <line x1="24" y1="60" x2="796" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="150.0" y1="80.0" x2="150.0" y2="282.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="295.9" y1="80.0" x2="295.9" y2="282.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="441.8" y1="80.0" x2="441.8" y2="282.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="587.6" y1="80.0" x2="587.6" y2="282.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="733.5" y1="80.0" x2="733.5" y2="282.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="24.0" y="92.0" font-size="12.5" font-weight="700" fill="#92400e" text-anchor="start">一、报文交换（总耗时 1600 ms）</text>
+    <text x="24.0" y="121.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">链路1: 甲 → R</text>
+    <text x="24.0" y="157.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">链路2: R → 乙</text>
+    <rect x="150.0" y="102.0" width="291.8" height="26.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="295.9" y="119.0" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">整报文 8 Mb（发送时延 800 ms）</text>
+    <rect x="441.8" y="138.0" width="291.8" height="26.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="587.6" y="155.0" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">R 收齐后转发 8 Mb（800 ms）</text>
+    <line x1="441.8" y1="128.0" x2="441.8" y2="138.0" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+    <text x="739.5" y="155.0" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="start" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1600 ms</text>
+    <line x1="24.0" y1="178.0" x2="796.0" y2="178.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="24.0" y="200.0" font-size="12.5" font-weight="700" fill="#1e40af" text-anchor="start">二、分组交换（800 个 10 kb 分组，单段 r = 1 ms，总耗时 801 ms）</text>
+    <text x="24.0" y="229.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">链路1: 甲 → R</text>
+    <text x="24.0" y="265.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">链路2: R → 乙</text>
+    <rect x="150.0" y="210.0" width="291.8" height="26.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="295.9" y="227.0" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">P1, P2, …, P800 连续发送（0 → 800 ms）</text>
+    <rect x="164.0" y="246.0" width="291.8" height="26.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="309.9" y="263.0" font-size="11.5" font-weight="700" fill="#115e59" text-anchor="middle">P1, P2, …, P800 流水线转发（1 → 801 ms）</text>
+    <text x="463.8" y="263.0" font-size="11.5" font-weight="700" fill="#115e59" text-anchor="start">801 ms（错位 +1 ms）</text>
+    <line x1="150.0" y1="286.0" x2="782.0" y2="286.0" stroke="#0f172a" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+    <line x1="150.0" y1="282.0" x2="150.0" y2="290.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="150.0" y="306.0" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0 ms</text>
+    <line x1="295.9" y1="282.0" x2="295.9" y2="290.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="295.9" y="306.0" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">400 ms</text>
+    <line x1="441.8" y1="282.0" x2="441.8" y2="290.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="441.8" y="306.0" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">800 ms</text>
+    <line x1="587.6" y1="282.0" x2="587.6" y2="290.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="587.6" y="306.0" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1200 ms</text>
+    <line x1="733.5" y1="282.0" x2="733.5" y2="290.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="733.5" y="306.0" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1600 ms</text>
+  </g>
+</svg>

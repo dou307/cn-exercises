@@ -5741,10 +5741,10 @@
       "sourceType": "韩劲松 26-27 本班作业",
       "sourcePath": "data/zju-bank-source.json",
       "sourceOrdinal": 25,
-      "hash": "2ec4ae7678d63ffc1f41e9bff118c3e5245061726c2966ac80b08dfbc7c04c1f",
+      "hash": "e40600797a79bf0664a0e9635e886c51aac60c464d2faa6035ade1d5f9a468a6",
       "stemHtml": "<p>Sketch the Manchester encoding for the bit stream 0001110101.</p>",
       "optionsHtml": [],
-      "answerHtml": "<p>Using the convention low-to-high for 0 and high-to-low for 1, encode each bit with one transition in the middle of its bit interval. The answer is a waveform, so this item is self-checked.</p>",
+      "answerHtml": "<p>Using the convention low-to-high for 0 and high-to-low for 1, encode each bit with one transition in the middle of its bit interval. See the reference Manchester waveform below for self-check.</p>",
       "answer": null,
       "grading": "self",
       "noteChapter": 2
@@ -6903,10 +6903,10 @@
       "sourceType": "浙大计院历年期末真题",
       "sourcePath": "data/zju-bank-source.json",
       "sourceOrdinal": 19,
-      "hash": "8376b5488320fce18db1a6f901bf2e88d076278ed3b76d1f16f34eb9c93a50cb",
-      "stemHtml": "<p>2023-24 回忆卷的大题一考查 10-Mbps CSMA/CD 的冲突检测时间和有效吞吐率。请根据 2-km 距离、2x10^8 m/s 传播速度、1518-byte 数据帧和 64-byte 确认帧完成计算。</p>\n<figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure>\n<figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-a.png\" alt=\"past-2324-csma-a\" loading=\"lazy\"></figure>",
+      "hash": "258322b1530fa44babdd066f6514cfbc90c510e339b0202b8f7558e018347ab0",
+      "stemHtml": "<p>2023-24 回忆卷的大题一考查 10-Mbps CSMA/CD 的冲突检测时间和有效吞吐率。请根据 2-km 距离、2x10^8 m/s 传播速度、1518-byte 数据帧和 64-byte 确认帧完成计算。</p>\n<figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure>",
       "optionsHtml": [],
-      "answerHtml": "<p>单程传播时延是 0.01 ms，最短相遇检测时间是 0.01 ms，最长往返检测时间是 0.02 ms。按题面停等周期，数据发送、确认发送和传播项相加得到约 1.2856 ms，有效速率约 9.33 Mbps。题图和答案图来自源材料，完整数值留作自检。</p>",
+      "answerHtml": "<p>单程传播时延是 0.01 ms，最短相遇检测时间是 0.01 ms，最长往返检测时间是 0.02 ms。按题面停等周期，数据发送、确认发送和传播项相加得到约 1.2856 ms，有效速率约 9.33 Mbps。冲突检测时空图与停等周期见下方图示，供对照自检。</p>",
       "answer": null,
       "grading": "self",
       "noteChapter": 3
@@ -10691,7 +10691,7 @@
     },
     {
       "questionId": "zju-hjs-hw4-02",
-      "sourceContentHash": "2ec4ae7678d63ffc1f41e9bff118c3e5245061726c2966ac80b08dfbc7c04c1f",
+      "sourceContentHash": "e40600797a79bf0664a0e9635e886c51aac60c464d2faa6035ade1d5f9a468a6",
       "status": "verified",
       "scoring": "self",
       "noteHeading": "常用编码方式",
@@ -11263,7 +11263,7 @@
     },
     {
       "questionId": "zju-past-2324-05",
-      "sourceContentHash": "8376b5488320fce18db1a6f901bf2e88d076278ed3b76d1f16f34eb9c93a50cb",
+      "sourceContentHash": "258322b1530fa44babdd066f6514cfbc90c510e339b0202b8f7558e018347ab0",
       "status": "qualified",
       "scoring": "self",
       "noteHeading": "CSMA/CD 协议",
@@ -12994,7 +12994,7 @@
     },
     {
       "questionId": "zju-hjs-hw4-02",
-      "sourceContentHash": "2ec4ae7678d63ffc1f41e9bff118c3e5245061726c2966ac80b08dfbc7c04c1f",
+      "sourceContentHash": "e40600797a79bf0664a0e9635e886c51aac60c464d2faa6035ade1d5f9a468a6",
       "primaryTopic": "常用编码方式"
     },
     {
@@ -13254,7 +13254,7 @@
     },
     {
       "questionId": "zju-past-2324-05",
-      "sourceContentHash": "8376b5488320fce18db1a6f901bf2e88d076278ed3b76d1f16f34eb9c93a50cb",
+      "sourceContentHash": "258322b1530fa44babdd066f6514cfbc90c510e339b0202b8f7558e018347ab0",
       "primaryTopic": "CSMA/CD 协议"
     },
     {

@@ -6344,9 +6344,9 @@
       "sourceHash": "b515cc0d9ab622ffb24b63df20d0a5978085dc835f7241e6d26f2ee263573146"
     },
     "zju-past-2324-05": {
-      "stemHtml": "<p>The 2023-24 recall-paper large problem asks for CSMA/CD collision-detection times and effective throughput using a 10-Mbps link, a 2-km distance, propagation speed 2x10^8 m/s, a 1518-byte data frame, and a 64-byte acknowledgement frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-a.png\" alt=\"past-2324-csma-a\" loading=\"lazy\"></figure>",
+      "stemHtml": "<p>The 2023-24 recall-paper large problem asks for CSMA/CD collision-detection times and effective throughput using a 10-Mbps link, a 2-km distance, propagation speed 2x10^8 m/s, a 1518-byte data frame, and a 64-byte acknowledgement frame.</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/past-2324-csma-q.png\" alt=\"past-2324-csma-q\" loading=\"lazy\"></figure>",
       "optionsHtml": [],
-      "sourceHash": "8376b5488320fce18db1a6f901bf2e88d076278ed3b76d1f16f34eb9c93a50cb"
+      "sourceHash": "258322b1530fa44babdd066f6514cfbc90c510e339b0202b8f7558e018347ab0"
     },
     "zju-extra-zy-03": {
       "stemHtml": "<p>A classroom screenshot compares 4B/5B and Manchester encoding. For an effective data rate of 100 Mbps, what encoded bit rate or baud rate is required for each scheme?</p><figure class=\"zju-q-figure\"><img src=\"assets/zju/extra-hjs-phy.png\" alt=\"extra-hjs-phy\" loading=\"lazy\"></figure>",

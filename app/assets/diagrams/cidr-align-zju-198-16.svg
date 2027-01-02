@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="290" viewBox="0 0 840 290" role="img" aria-label="CIDR 2的幂次对齐分配示意图">
+  <title>CIDR 2的幂次对齐分配示意图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="840" height="290" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">CIDR 地址块 2 的幂次对齐分配图（起始地址 198.16.0.0）</text>
+    <text x="24" y="50" font-size="12" fill="#475569">CIDR 块起始地址必须能被块大小整除：/20 按 16 对齐、/21 按 8 对齐、/19 按 32 对齐</text>
+    <line x1="24" y1="60" x2="816" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <rect x="43.5" y="104.0" width="123.7" height="76.0" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="105.3" y="128.0" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">组织 A</text>
+    <text x="105.3" y="148.0" font-size="10.5" font-weight="600" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">/20 (4096)</text>
+    <text x="105.3" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.0.0–.15.255</text>
+    <rect x="170.2" y="104.0" width="60.3" height="76.0" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="200.3" y="128.0" font-size="12" font-weight="700" fill="#115e59" text-anchor="middle">B</text>
+    <text x="200.3" y="148.0" font-size="10.5" font-weight="600" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">/21 (2048)</text>
+    <text x="200.3" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.16–.23</text>
+    <rect x="233.5" y="104.0" width="60.3" height="76.0" rx="6" fill="#f8fafc" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="263.7" y="128.0" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">空洞</text>
+    <text x="263.7" y="148.0" font-size="10.5" font-weight="600" fill="#991b1b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">未对齐</text>
+    <text x="263.7" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.24–.31</text>
+    <rect x="296.8" y="104.0" width="123.7" height="76.0" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="358.7" y="128.0" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">组织 C</text>
+    <text x="358.7" y="148.0" font-size="10.5" font-weight="600" fill="#5b21b6" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">/20 (4096)</text>
+    <text x="358.7" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.32.0–.47.255</text>
+    <rect x="423.5" y="104.0" width="123.7" height="76.0" rx="6" fill="#f8fafc" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="485.3" y="128.0" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">空洞</text>
+    <text x="485.3" y="148.0" font-size="10.5" font-weight="600" fill="#991b1b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">未对齐</text>
+    <text x="485.3" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.48–.63</text>
+    <rect x="550.2" y="104.0" width="250.3" height="76.0" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="675.3" y="128.0" font-size="12" font-weight="700" fill="#92400e" text-anchor="middle">组织 D</text>
+    <text x="675.3" y="148.0" font-size="10.5" font-weight="600" fill="#92400e" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">/19 (8192)</text>
+    <text x="675.3" y="168.0" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.64.0–.95.255</text>
+    <line x1="42.0" y1="198.0" x2="802.0" y2="198.0" stroke="#0f172a" stroke-width="1.3"/>
+    <line x1="42.0" y1="194.0" x2="42.0" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="42.0" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.0.0</text>
+    <line x1="168.7" y1="194.0" x2="168.7" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="168.7" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.16.0</text>
+    <line x1="232.0" y1="194.0" x2="232.0" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="232.0" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.24.0</text>
+    <line x1="295.3" y1="194.0" x2="295.3" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="295.3" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.32.0</text>
+    <line x1="422.0" y1="194.0" x2="422.0" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="422.0" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.48.0</text>
+    <line x1="548.7" y1="194.0" x2="548.7" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="548.7" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.64.0</text>
+    <line x1="802.0" y1="194.0" x2="802.0" y2="202.0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="802.0" y="218.0" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">.96.0</text>
+    <rect x="24.0" y="232.0" width="792.0" height="44.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="40.0" y="251.0" font-size="11.5" font-weight="600" fill="#991b1b" text-anchor="start">关键易错点：B 结束于 .23.255，但 C 需 /20（16 的倍数），故跳过 .24–.31 对齐到 .32.0；</text>
+    <text x="40.0" y="268.0" font-size="11.5" font-weight="600" fill="#991b1b" text-anchor="start">同理 C 结束于 .47.255，D 需 /19（32 的倍数），跳过 .48–.63 对齐到 .64.0。</text>
+  </g>
+</svg>

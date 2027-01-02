@@ -67,6 +67,27 @@ export function parseTopicKey(key) {
   return { chapterId: Number(key.slice(0, idx)), topic: key.slice(idx + 2) };
 }
 
+function escapeHtmlAttr(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function buildAnswerDiagramsHtml(diagrams) {
+  if (!Array.isArray(diagrams) || !diagrams.length) return "";
+  return diagrams
+    .filter((d) => d && typeof d.src === "string" && d.src.startsWith("assets/diagrams/"))
+    .map((d) => {
+      const src = escapeHtmlAttr(d.src);
+      const alt = escapeHtmlAttr(d.alt || "参考图示");
+      const cap = d.caption ? `<figcaption>${escapeHtmlAttr(d.caption)}</figcaption>` : "";
+      return `<figure class="zju-q-figure answer-diagram-figure"><img src="${src}" alt="${alt}" title="点击放大查看" loading="lazy" data-lightbox="true">${cap}</figure>`;
+    })
+    .join("\n");
+}
+
 function htmlToPlain(html) {
   if (!html) return "";
   const tpl = document.createElement("template");
@@ -125,8 +146,9 @@ export async function loadDataset() {
       "../data/zju-bundle.json",
       "../data/en-overlay.json",
       "../data/zju-exam-tips.json",
+      "../data/answer-diagrams.json",
     ];
-    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement, zjuBundle, enOverlay, examTips] = await Promise.all(
+    const [rawQuestions, rawNotes, rawReviews, rawMappings, supplement, zjuBundle, enOverlay, examTips, answerDiagramsData] = await Promise.all(
       paths.map((p) =>
         fetch(p).then((r) => {
           if (!r.ok) throw new Error(`加载失败：${p}`);
@@ -142,6 +164,7 @@ export async function loadDataset() {
     const bankOrder = new Map(rawZjuBanks.map((b, i) => [b.id, i]));
     const enEntries = enOverlay && typeof enOverlay.entries === "object" ? enOverlay.entries : {};
     const examTipEntries = examTips && typeof examTips.entries === "object" ? examTips.entries : {};
+    const answerDiagramEntries = answerDiagramsData && typeof answerDiagramsData.entries === "object" ? answerDiagramsData.entries : {};
 
     const noteByChapter = new Map(rawNotes.map((n) => [Number(n.chapter), n]));
     const resolveNoteHeading = createNoteHeadingResolver(rawNotes);
@@ -195,6 +218,12 @@ export async function loadDataset() {
         ? (raw.sourceSection === "extra-sdn" ? "浙大题库 · SDN 专题补充" : `浙大题库 · ${bankTitle}`)
         : secTitle;
 
+      const diagramList = Array.isArray(answerDiagramEntries[raw.id]) ? answerDiagramEntries[raw.id] : [];
+      const diagramsHtml = buildAnswerDiagramsHtml(diagramList);
+      const effectiveAnswerHtml = diagramsHtml
+        ? `${raw.answerHtml || ""}\n${diagramsHtml}`
+        : raw.answerHtml;
+
       return {
         ...raw,
         kind: edit?.kind || questionKind(raw, options),
@@ -203,6 +232,8 @@ export async function loadDataset() {
         unavailable: Boolean(edit?.unavailable),
         stemHtml: effectiveStemHtml,
         optionsHtml: effectiveOptionsHtml,
+        answerHtml: effectiveAnswerHtml,
+        answerDiagrams: diagramList,
         review: validReview,
         examTip: typeof examTipEntries[raw.id] === "string" ? examTipEntries[raw.id] : "",
         reviewStatus,

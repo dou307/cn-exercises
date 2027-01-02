@@ -134,7 +134,21 @@ def main() -> None:
     tips = load(ROOT / "data/zju-exam-tips.json")
     all_ids = set(live_by_id) | {q["id"] for q in ch7["questions"]} | {q["id"] for q in zju["questions"]}
     assert set(tips["entries"]) <= all_ids and not set(tips["entries"]) & set(archived_by_id), "invalid exam tips IDs"
-    print(f"verified {len(actual_files)} source files, live_core={len(live)}, archived_core={len(archive)}, total_core=641, ch7={len(ch7['questions'])}, zju={len(zju['questions'])}, anchors={len(anchor_rows)}, tips={len(tips['entries'])}")
+    diagrams = load(ROOT / "data/answer-diagrams.json")
+    diag_entries = diagrams.get("entries", {})
+    assert set(diag_entries) <= all_ids and not set(diag_entries) & set(archived_by_id), "invalid answer diagrams IDs"
+    import xml.etree.ElementTree as ET
+    for qid, items in diag_entries.items():
+        assert isinstance(items, list) and items, f"empty diagram list for {qid}"
+        for d in items:
+            src = d.get("src", "")
+            assert src.startswith("assets/diagrams/") and src.endswith(".svg"), f"invalid diagram path {src} on {qid}"
+            fp = ROOT / "app" / src
+            assert fp.is_file(), f"missing diagram file {src} on {qid}"
+            svg_txt = fp.read_text(encoding="utf-8")
+            assert not re.search(r"<\s*script\b|\bon[a-z]+\s*=|javascript:", svg_txt, re.I), f"unsafe SVG {src}"
+            ET.fromstring(svg_txt.encode("utf-8"))
+    print(f"verified {len(actual_files)} source files, live_core={len(live)}, archived_core={len(archive)}, total_core=641, ch7={len(ch7['questions'])}, zju={len(zju['questions'])}, anchors={len(anchor_rows)}, tips={len(tips['entries'])}, diagrams={len(diag_entries)}")
 
 if __name__ == "__main__":
     main()

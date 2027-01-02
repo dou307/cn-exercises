@@ -9,6 +9,7 @@ import * as store from "./store.js";
 import { renderMath } from "./math.js";
 import { noteLink, getPrefs, saveSettings, storageKey } from "./settings.js";
 import { showRightRail, openRightPanel, revealRightAiCache, maskRightAiCache } from "./question-toc.js";
+import { openImageLightbox } from "./notes-client.js";
 import { navigate, questionHash, queueHash, notesHash, chapterHash, zjuHash, buildHash } from "./router.js";
 import { recordReviewOutcome, getDueReviewItems, getBeginnerChapterQueue } from "./study-plan.js";
 import { isCoreTier1Chapter } from "./tiers.js";
@@ -814,6 +815,12 @@ export function buildCard(q, dataset, options = {}) {
   }
 
   renderCard();
+
+  card.addEventListener("click", (event) => {
+    const img = event.target?.closest?.(".stem img, .explain img");
+    if (!img || !img.src) return;
+    openImageLightbox(img.src, img.alt || "");
+  }, { signal: localSignal });
 
   const onStoreChange = () => {
     // 收藏知识点或收藏状态变化时刷新卡片（避免打断正在输入的草稿/演草纸）

@@ -969,7 +969,7 @@ h3 { font-size: 15.5px; font-weight: 650; margin: 0 0 8px; }
 
 .stem { font-size: 16px; line-height: 1.82; overflow-x: auto; }
 .stem p { margin: 0 0 10px; }
-.stem img, .explain img { max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.stem img, .explain img { max-width: 100%; height: auto; border-radius: 8px; background: #fff; cursor: zoom-in; }
 .stem .mono, .mono {
   font-family: var(--mono); font-size: 14.5px; line-height: 1.85;
   background: var(--surface-2); border-radius: 9px; padding: 10px 13px; margin: 0 0 10px;
@@ -1985,6 +1985,23 @@ details.md-callout[open] > summary.md-callout-title::after { transform: rotate(9
   max-width: 100%;
   height: auto;
   border-radius: 4px;
+  cursor: zoom-in;
+}
+.answer-diagram-figure {
+  padding: 12px 12px 10px;
+}
+.answer-diagram-figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.answer-diagram-figure figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+  text-align: center;
 }
 .stem .table-wrap,
 .explain .table-wrap {

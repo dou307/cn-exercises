@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="315" viewBox="0 0 840 315" role="img" aria-label="IPv4 三链路分片示意图">
+  <title>IPv4 三链路分片示意图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="840" height="315" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">三链路 IPv4 分片过程示意图（载荷 920 B，总长 940 B）</text>
+    <text x="24" y="50" font-size="12" fill="#475569">逐跳扣除帧头得 IP MTU：A–R1 (1010 B) → R1–R2 (504 B) → R2–B (500 B)</text>
+    <line x1="24" y1="60" x2="816" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="134.0" y1="98.0" x2="266.0" y2="98.0" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <line x1="354.0" y1="98.0" x2="496.0" y2="98.0" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <line x1="584.0" y1="98.0" x2="706.0" y2="98.0" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <text x="200.0" y="88.0" font-size="10.5" font-weight="700" fill="#1e40af" text-anchor="middle">MTU = 1024 − 14 = 1010 B</text>
+    <text x="425.0" y="88.0" font-size="10.5" font-weight="700" fill="#1e40af" text-anchor="middle">MTU = 512 − 8 = 504 B</text>
+    <text x="645.0" y="88.0" font-size="10.5" font-weight="700" fill="#1e40af" text-anchor="middle">MTU = 512 − 12 = 500 B</text>
+    <rect x="48.0" y="82.0" width="84.0" height="32.0" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="90.0" y="102.0" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Host A</text>
+    <rect x="268.0" y="82.0" width="84.0" height="32.0" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="310.0" y="102.0" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Router R1</text>
+    <rect x="498.0" y="82.0" width="84.0" height="32.0" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="540.0" y="102.0" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Router R2</text>
+    <rect x="708.0" y="82.0" width="84.0" height="32.0" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="750.0" y="102.0" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Host B</text>
+    <rect x="112.0" y="134.0" width="178.0" height="136.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="201.0" y="155.0" font-size="11.5" font-weight="700" fill="#115e59" text-anchor="middle">Link A–R1（不分片）</text>
+    <rect x="126.0" y="172.0" width="150.0" height="74.0" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="201.0" y="194.0" font-size="11.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">Total = 940 B</text>
+    <text x="201.0" y="212.0" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">载荷 920 B (0–919)</text>
+    <text x="201.0" y="232.0" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">DF=0, MF=0, Off=0</text>
+    <rect x="318.0" y="134.0" width="216.0" height="156.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="426.0" y="155.0" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">Link R1–R2（分为 2 片）</text>
+    <rect x="332.0" y="166.0" width="188.0" height="52.0" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="426.0" y="186.0" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">片1: Total=500 (载荷 480 B)</text>
+    <text x="426.0" y="206.0" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">DF=0, MF=1, Offset=0</text>
+    <rect x="332.0" y="226.0" width="188.0" height="52.0" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="426.0" y="246.0" font-size="10.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">片2: Total=460 (载荷 440 B)</text>
+    <text x="426.0" y="266.0" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">DF=0, MF=0, Offset=60</text>
+    <rect x="560.0" y="134.0" width="248.0" height="156.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="684.0" y="155.0" font-size="11.5" font-weight="700" fill="#5b21b6" text-anchor="middle">Link R2–B（≤500 B，不再分片）</text>
+    <rect x="576.0" y="166.0" width="216.0" height="52.0" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="684.0" y="186.0" font-size="10.5" font-weight="700" fill="#5b21b6" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">片1: Total=500 ≤ 500 B ✓</text>
+    <text x="684.0" y="206.0" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">DF=0, MF=1, Offset=0</text>
+    <rect x="576.0" y="226.0" width="216.0" height="52.0" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="684.0" y="246.0" font-size="10.5" font-weight="700" fill="#5b21b6" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">片2: Total=460 ≤ 500 B ✓</text>
+    <text x="684.0" y="266.0" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">DF=0, MF=0, Offset=60</text>
+  </g>
+</svg>

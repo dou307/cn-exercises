@@ -5,6 +5,7 @@ import { createCustomQueue, setQuestionProgress } from "./practice.js";
 import { CHAPTER_QUIZ_LIMIT, recordReviewOutcome, sprintQuestions } from "./study-plan.js";
 import { uniquePractice, kinds } from "./catalog.js";
 import { renderMath } from "./math.js";
+import { openImageLightbox } from "./notes-client.js";
 import { showToast } from "./toast.js";
 import { navigate, examHash } from "./router.js";
 
@@ -117,6 +118,13 @@ function questionBody(q, selected, onPick) {
       explain.append(tip);
     }
     wrap.append(explain);
+  }
+  if (typeof wrap.addEventListener === "function") {
+    wrap.addEventListener("click", (event) => {
+      const img = event.target?.closest?.(".stem img, .explain img");
+      if (!img || !img.src) return;
+      openImageLightbox(img.src, img.alt || "");
+    });
   }
   renderMath(wrap);
   return wrap;

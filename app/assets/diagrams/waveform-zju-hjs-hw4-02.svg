@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="290" viewBox="0 0 840 290" role="img" aria-label="zju-hjs-hw4-02 Manchester 编码波形图">
+  <title>zju-hjs-hw4-02 Manchester 编码波形图</title>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    </defs>
+  <rect x="0" y="0" width="840" height="290" rx="10" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif" fill="#0f172a">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f172a">Manchester 编码波形图（比特流：0001110101）</text>
+    <text x="24" y="50" font-size="12" fill="#475569">采用题解约定：0 = 低→高（上升跳变），1 = 高→低（下降跳变）；每比特中点必有一次跳变</text>
+    <line x1="24" y1="60" x2="816" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="84.0" y="118.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">+V (高)</text>
+    <text x="84.0" y="156.0" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="end">0</text>
+    <text x="84.0" y="194.0" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">−V (低)</text>
+    <line x1="96.0" y1="152.0" x2="786.0" y2="152.0" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="96.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+    <text x="130.0" y="93.0" font-size="13.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="96.0" y1="102.0" x2="96.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="130.0" y1="106.0" x2="130.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="130.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b1</text>
+    <rect x="164.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+    <text x="198.0" y="93.0" font-size="13.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="164.0" y1="102.0" x2="164.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="198.0" y1="106.0" x2="198.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="198.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b2</text>
+    <rect x="232.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+    <text x="266.0" y="93.0" font-size="13.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="232.0" y1="102.0" x2="232.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="266.0" y1="106.0" x2="266.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="266.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b3</text>
+    <rect x="300.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+    <text x="334.0" y="93.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="300.0" y1="102.0" x2="300.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="334.0" y1="106.0" x2="334.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="334.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b4</text>
+    <rect x="368.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+    <text x="402.0" y="93.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="368.0" y1="102.0" x2="368.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="402.0" y1="106.0" x2="402.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="402.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b5</text>
+    <rect x="436.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+    <text x="470.0" y="93.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="436.0" y1="102.0" x2="436.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="470.0" y1="106.0" x2="470.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="470.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b6</text>
+    <rect x="504.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+    <text x="538.0" y="93.0" font-size="13.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="504.0" y1="102.0" x2="504.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="538.0" y1="106.0" x2="538.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="538.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b7</text>
+    <rect x="572.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+    <text x="606.0" y="93.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="572.0" y1="102.0" x2="572.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="606.0" y1="106.0" x2="606.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="606.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b8</text>
+    <rect x="640.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+    <text x="674.0" y="93.0" font-size="13.5" font-weight="700" fill="#115e59" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">0</text>
+    <line x1="640.0" y1="102.0" x2="640.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="674.0" y1="106.0" x2="674.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="674.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b9</text>
+    <rect x="708.0" y="76.0" width="68.0" height="24.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+    <text x="742.0" y="93.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">1</text>
+    <line x1="708.0" y1="102.0" x2="708.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="742.0" y1="106.0" x2="742.0" y2="206.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="742.0" y="224.0" font-size="10.5" font-weight="500" fill="#64748b" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace">b10</text>
+    <line x1="776.0" y1="102.0" x2="776.0" y2="210.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <path d="M 96.0 190.0 L 130.0 190.0 L 130.0 114.0 L 164.0 114.0 L 164.0 190.0 L 198.0 190.0 L 198.0 114.0 L 232.0 114.0 L 232.0 190.0 L 266.0 190.0 L 266.0 114.0 L 300.0 114.0 L 334.0 114.0 L 334.0 190.0 L 368.0 190.0 L 368.0 114.0 L 402.0 114.0 L 402.0 190.0 L 436.0 190.0 L 436.0 114.0 L 470.0 114.0 L 470.0 190.0 L 504.0 190.0 L 538.0 190.0 L 538.0 114.0 L 572.0 114.0 L 606.0 114.0 L 606.0 190.0 L 640.0 190.0 L 674.0 190.0 L 674.0 114.0 L 708.0 114.0 L 742.0 114.0 L 742.0 190.0 L 776.0 190.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square"/>
+    <polygon points="130.0,145 125.0,156 135.0,156" fill="#0d9488"/>
+    <polygon points="198.0,145 193.0,156 203.0,156" fill="#0d9488"/>
+    <polygon points="266.0,145 261.0,156 271.0,156" fill="#0d9488"/>
+    <polygon points="334.0,159 329.0,148 339.0,148" fill="#1e40af"/>
+    <polygon points="402.0,159 397.0,148 407.0,148" fill="#1e40af"/>
+    <polygon points="470.0,159 465.0,148 475.0,148" fill="#1e40af"/>
+    <polygon points="538.0,145 533.0,156 543.0,156" fill="#0d9488"/>
+    <polygon points="606.0,159 601.0,148 611.0,148" fill="#1e40af"/>
+    <polygon points="674.0,145 669.0,156 679.0,156" fill="#0d9488"/>
+    <polygon points="742.0,159 737.0,148 747.0,148" fill="#1e40af"/>
+    <rect x="24.0" y="240.0" width="792.0" height="36.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="38.0" y="262.0" font-size="11.5" font-weight="500" fill="#475569" text-anchor="start">读图提示：绿三角 ↑（低→高）= 0，蓝三角 ↓（高→低）= 1；连续相同比特（如 000、111）在比特边界处自动复位跳变。</text>
+  </g>
+</svg>
